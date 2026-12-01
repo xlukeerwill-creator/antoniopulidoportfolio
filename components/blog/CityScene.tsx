@@ -1,20 +1,24 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
-import Image from "next/image";
+import { useLang, pick, T } from "@/lib/i18n";
+import Skyline from "./Skyline";
 import { BLOG } from "./config";
 
 /*
-  Ilustración de portada: arrastra para pasar de Sevilla a Washington.
-  Las dos imágenes están superpuestas y se funden según la posición (0 → 1).
-  Se puede arrastrar sobre la ilustración, mover el control o usar las flechas.
+  Ilustración de portada: arrastra para viajar de Sevilla a Washington.
+  El dibujo está en Skyline.tsx; aquí van el control, el arrastre y las flechas.
+  Las flechas hacen el viaje completo con una animación suave.
 */
 
 export default function CityScene() {
   const [value, setValue] = useState(0); // 0 = Sevilla, 1 = Washington
   const [touched, setTouched] = useState(false);
-  const [dragging, setDragging] = useState(false);
+  const { lang } = useLang();
   const drag = useRef<{ x: number; v: number } | null>(null);
   const box = useRef<HTMLDivElement>(null);
+  const flight = useRef(0);
+  const current = useRef(0);
+  current.current = value;
 
   // Pequeña pista al cargar: amaga con viajar y vuelve
   useEffect(() => {
@@ -36,13 +40,30 @@ export default function CityScene() {
   }, []);
 
   const set = (v: number) => {
+    cancelAnimationFrame(flight.current);
     setTouched(true);
     setValue(Math.min(1, Math.max(0, v)));
   };
 
+  // Viaje animado (flechas)
+  const flyTo = (target: number) => {
+    cancelAnimationFrame(flight.current);
+    setTouched(true);
+    const from = current.current;
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return setValue(target);
+    const duration = 900 + 1300 * Math.abs(target - from);
+    const start = performance.now();
+    const ease = (t: number) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
+    const step = (now: number) => {
+      const t = Math.min(1, (now - start) / duration);
+      setValue(from + (target - from) * ease(t));
+      if (t < 1) flight.current = requestAnimationFrame(step);
+    };
+    flight.current = requestAnimationFrame(step);
+  };
+
   const onPointerDown = (e: React.PointerEvent) => {
     drag.current = { x: e.clientX, v: value };
-    setDragging(true);
     (e.target as HTMLElement).setPointerCapture?.(e.pointerId);
   };
   const onPointerMove = (e: React.PointerEvent) => {
@@ -52,7 +73,6 @@ export default function CityScene() {
   };
   const onPointerUp = () => {
     drag.current = null;
-    setDragging(false);
   };
 
   const { from, to } = BLOG.scenes;
@@ -61,31 +81,13 @@ export default function CityScene() {
     <div className="relative w-full max-w-5xl mx-auto">
       <div
         ref={box}
-        className="relative w-full aspect-[16/9] md:aspect-[2/1] cursor-grab active:cursor-grabbing select-none touch-pan-y"
+        className="relative w-full aspect-[5/2] cursor-grab active:cursor-grabbing select-none touch-pan-y"
         onPointerDown={onPointerDown}
         onPointerMove={onPointerMove}
         onPointerUp={onPointerUp}
         onPointerCancel={onPointerUp}
       >
-        <Image
-          src={from.src}
-          alt={`Illustration: ${from.label}`}
-          fill
-          priority
-          draggable={false}
-          sizes="(max-width: 1024px) 100vw, 1024px"
-          className="object-contain pointer-events-none"
-          style={{ transition: dragging ? "none" : "opacity 0.5s ease, transform 0.5s ease", opacity: 1 - value, transform: `translateX(${-value * 2}%) scale(${1 - value * 0.02})` }}
-        />
-        <Image
-          src={to.src}
-          alt={`Illustration: ${to.label}`}
-          fill
-          draggable={false}
-          sizes="(max-width: 1024px) 100vw, 1024px"
-          className="object-contain pointer-events-none"
-          style={{ transition: dragging ? "none" : "opacity 0.5s ease, transform 0.5s ease", opacity: value, transform: `translateX(${(1 - value) * 2}%) scale(${0.98 + value * 0.02})` }}
-        />
+        <Skyline value={value} />
       </div>
 
       {/* Control */}
@@ -97,19 +99,19 @@ export default function CityScene() {
           step={0.001}
           value={value}
           onChange={(e) => set(parseFloat(e.target.value))}
-          aria-label={`Travel from ${from.label} to ${to.label}`}
+          aria-label={pick(lang, `Travel from ${from.label} to ${to.label}`, `Viaja de ${from.label} a ${to.label}`)}
           className="scene-range"
           style={{ ["--fill" as string]: `${value * 100}%` }}
         />
         <div className="mt-3 flex items-center justify-between font-sans text-sm text-text-muted">
           <span className={value < 0.5 ? "text-text-primary" : ""}>{from.label}</span>
-          <span className="hidden sm:inline">{touched ? " " : "Drag to travel"}</span>
+          <span className="hidden sm:inline">{touched ? "\u00a0" : <T en="Drag to travel" es="Arrastra para viajar" />}</span>
           <div className="flex items-center gap-4">
             <span className={value >= 0.5 ? "text-text-primary" : ""}>{to.label}</span>
-            <button type="button" aria-label={`Go to ${from.label}`} onClick={() => set(0)} className="text-lg hover:text-accent transition-colors">
+            <button type="button" aria-label={pick(lang, `Go to ${from.label}`, `Ir a ${from.label}`)} onClick={() => flyTo(0)} className="text-lg hover:text-accent transition-colors">
               ←
             </button>
-            <button type="button" aria-label={`Go to ${to.label}`} onClick={() => set(1)} className="text-lg hover:text-accent transition-colors">
+            <button type="button" aria-label={pick(lang, `Go to ${to.label}`, `Ir a ${to.label}`)} onClick={() => flyTo(1)} className="text-lg hover:text-accent transition-colors">
               →
             </button>
           </div>

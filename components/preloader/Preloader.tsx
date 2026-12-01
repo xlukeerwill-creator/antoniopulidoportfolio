@@ -2,6 +2,7 @@
 import { useRef } from "react";
 import { useIsomorphicLayoutEffect } from "@/hooks/useIsomorphicLayoutEffect";
 import { gsap } from "@/lib/gsap";
+import { T } from "@/lib/i18n";
 
 interface PreloaderProps {
   onComplete: () => void;
@@ -259,7 +260,7 @@ export default function Preloader({ onComplete }: PreloaderProps) {
           ref={dotRef}
           className="inline-block w-1.5 h-1.5 rounded-full bg-accent"
         />
-        Loading Experience
+        <T en="Loading Experience" es="Cargando" />
       </div>
 
       {/* Progress track + fill */}

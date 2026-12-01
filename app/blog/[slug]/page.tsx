@@ -7,7 +7,8 @@ import Comments from "@/components/blog/Comments";
 import ReadingProgress from "@/components/blog/ReadingProgress";
 import ShareButtons from "@/app/thoughts/[slug]/ShareButtons";
 import { BLOG } from "@/components/blog/config";
-import { getThoughtBySlug, getAllThoughtSlugs, getAllThoughtsMeta, formatDate } from "@/lib/thoughts";
+import { getThoughtBySlug, getAllThoughtSlugs, getAllThoughtsMeta, formatDate, getThoughtEs, getThoughtMetaEs, readingTimeLabelEs } from "@/lib/thoughts";
+import { T, LangHtml } from "@/lib/i18n";
 
 export async function generateStaticParams() {
   return getAllThoughtSlugs().map((slug) => ({ slug }));
@@ -50,6 +51,9 @@ export default async function BlogPost({ params }: { params: Promise<{ slug: str
   const newer = index > 0 ? all[index - 1] : null;
   const older = index >= 0 && index < all.length - 1 ? all[index + 1] : null;
   const number = String(all.length - index).padStart(3, "0");
+  const es = await getThoughtEs(slug);
+  const newerEs = newer ? getThoughtMetaEs(newer.slug) : null;
+  const olderEs = older ? getThoughtMetaEs(older.slug) : null;
 
   return (
     <>
@@ -59,14 +63,14 @@ export default async function BlogPost({ params }: { params: Promise<{ slug: str
       <article className="container-x pt-14 md:pt-24 pb-10">
         <header className="max-w-4xl mx-auto">
           <div className="blog-rise flex flex-wrap items-center gap-3 mb-8 font-mono text-[10px] md:text-[11px] uppercase tracking-[0.22em]">
-            <span className="text-text-dim">No. {number}</span>
+            <span className="text-text-dim"><T en="No." es="Nº" /> {number}</span>
             <span className="text-text-dim">·</span>
-            <span className="text-text-muted">{formatDate(post.date)}</span>
+            <span className="text-text-muted"><T en={formatDate(post.date)} es={formatDate(post.date, "es")} /></span>
             <span className="text-text-dim">·</span>
-            <span className="text-text-muted">{post.readingTime}</span>
-            {post.tags.map((tag) => (
+            <span className="text-text-muted"><T en={post.readingTime} es={es?.readingTime ?? readingTimeLabelEs(post.readingTime)} /></span>
+            {post.tags.map((tag, k) => (
               <span key={tag} className="text-accent">
-                {tag}
+                <T en={tag} es={es?.tags[k] ?? tag} />
               </span>
             ))}
           </div>
@@ -75,7 +79,7 @@ export default async function BlogPost({ params }: { params: Promise<{ slug: str
             className="blog-rise font-serif text-[clamp(2.6rem,7vw,6rem)] leading-[0.98] tracking-[-0.02em]"
             style={{ animationDelay: "0.08s" }}
           >
-            {post.title}
+            <T en={post.title} es={es?.title || post.title} />
           </h1>
 
           {post.subtitle && (
@@ -83,7 +87,7 @@ export default async function BlogPost({ params }: { params: Promise<{ slug: str
               className="blog-rise mt-6 md:mt-8 font-serif italic text-xl md:text-3xl leading-[1.3] text-text-muted max-w-3xl"
               style={{ animationDelay: "0.16s" }}
             >
-              {post.subtitle}
+              <T en={post.subtitle} es={es?.subtitle || post.subtitle} />
             </p>
           )}
         </header>
@@ -105,9 +109,10 @@ export default async function BlogPost({ params }: { params: Promise<{ slug: str
           </div>
         )}
 
-        <div
+        <LangHtml
           className="article-body max-w-3xl mx-auto mt-12 md:mt-20 font-serif text-lg md:text-xl leading-[1.6]"
-          dangerouslySetInnerHTML={{ __html: post.contentHtml }}
+          en={post.contentHtml}
+          es={es?.contentHtml}
         />
 
         <div className="max-w-3xl mx-auto mt-16 md:mt-24 pt-8 border-t border-rule">
@@ -120,9 +125,9 @@ export default async function BlogPost({ params }: { params: Promise<{ slug: str
           <nav className="max-w-5xl mx-auto mt-16 md:mt-24 grid grid-cols-1 md:grid-cols-2 gap-px bg-rule border border-rule">
             {older ? (
               <Link href={`/blog/${older.slug}`} className="group bg-bg-primary p-6 md:p-10">
-                <p className="font-mono text-[10px] uppercase tracking-[0.22em] text-text-dim mb-3">← Previous essay</p>
+                <p className="font-mono text-[10px] uppercase tracking-[0.22em] text-text-dim mb-3">← <T en="Previous essay" es="Ensayo anterior" /></p>
                 <p className="font-serif text-2xl md:text-3xl leading-tight group-hover:text-accent transition-colors">
-                  {older.title}
+                  <T en={older.title} es={olderEs?.title || older.title} />
                 </p>
               </Link>
             ) : (
@@ -130,9 +135,9 @@ export default async function BlogPost({ params }: { params: Promise<{ slug: str
             )}
             {newer ? (
               <Link href={`/blog/${newer.slug}`} className="group bg-bg-primary p-6 md:p-10 md:text-right">
-                <p className="font-mono text-[10px] uppercase tracking-[0.22em] text-text-dim mb-3">Next essay →</p>
+                <p className="font-mono text-[10px] uppercase tracking-[0.22em] text-text-dim mb-3"><T en="Next essay" es="Siguiente ensayo" /> →</p>
                 <p className="font-serif text-2xl md:text-3xl leading-tight group-hover:text-accent transition-colors">
-                  {newer.title}
+                  <T en={newer.title} es={newerEs?.title || newer.title} />
                 </p>
               </Link>
             ) : (
@@ -147,7 +152,7 @@ export default async function BlogPost({ params }: { params: Promise<{ slug: str
             className="group inline-flex items-center gap-3 font-mono text-[11px] uppercase tracking-[0.25em] text-text-muted hover:text-accent transition-colors"
           >
             <span className="inline-block transition-transform duration-500 group-hover:-translate-x-1">←</span>
-            All essays
+            <T en="All essays" es="Todos los ensayos" />
           </Link>
         </div>
       </article>

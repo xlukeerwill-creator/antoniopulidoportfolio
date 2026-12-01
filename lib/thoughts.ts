@@ -99,12 +99,70 @@ export function getAllThoughtSlugs(): string[] {
   return fileNames.map((f) => fileNameToSlug(f));
 }
 
-// Formatea la fecha: "2026-04-21" → "21 Apr 2026"
-export function formatDate(dateString: string): string {
+// Formatea la fecha: "2026-04-21" → "21 APR 2026" (o "21 ABR 2026" en español)
+export function formatDate(dateString: string, lang: "en" | "es" = "en"): string {
   if (!dateString) return "";
-  const date = new Date(dateString);
-  const day = date.getDate().toString().padStart(2, "0");
-  const month = date.toLocaleString("en-US", { month: "short" }).toUpperCase();
-  const year = date.getFullYear();
+  // Se lee en UTC para que la fecha no se mueva un día según la zona horaria
+  const date = new Date(`${dateString.slice(0, 10)}T00:00:00Z`);
+  const day = date.getUTCDate().toString().padStart(2, "0");
+  const month = date
+    .toLocaleString(lang === "es" ? "es-ES" : "en-US", { month: "short", timeZone: "UTC" })
+    .replace(".", "")
+    .toUpperCase();
+  const year = date.getUTCFullYear();
   return `${day} ${month} ${year}`;
+}
+
+/* ---------- Versiones en español ----------
+   Cada ensayo puede tener su traducción en content/thoughts/es/ con el MISMO
+   nombre de archivo. Si no existe, se muestra la versión en inglés. */
+
+const thoughtsDirectoryEs = path.join(thoughtsDirectory, "es");
+
+function readingTimeEs(content: string): string {
+  const minutes = Math.max(1, Math.round(readingTime(content).minutes));
+  return `${minutes} min de lectura`;
+}
+
+function findEsFile(slug: string): string | null {
+  if (!fs.existsSync(thoughtsDirectoryEs)) return null;
+  const fileName = fs
+    .readdirSync(thoughtsDirectoryEs)
+    .filter((f) => f.endsWith(".md"))
+    .find((f) => fileNameToSlug(f) === slug);
+  return fileName ? path.join(thoughtsDirectoryEs, fileName) : null;
+}
+
+// Metadatos en español de un ensayo (o null si no hay traducción)
+export function getThoughtMetaEs(slug: string): ThoughtMeta | null {
+  const file = findEsFile(slug);
+  if (!file) return null;
+  const { data, content } = matter(fs.readFileSync(file, "utf8"));
+  return {
+    slug,
+    title: data.title || "",
+    subtitle: data.subtitle || "",
+    date: data.date || "",
+    tags: data.tags || [],
+    excerpt: data.excerpt || "",
+    cover: data.cover || undefined,
+    pullquote: data.pullquote || undefined,
+    readingTime: readingTimeEs(content),
+  };
+}
+
+// Ensayo completo en español (o null si no hay traducción)
+export async function getThoughtEs(slug: string): Promise<Thought | null> {
+  const file = findEsFile(slug);
+  if (!file) return null;
+  const meta = getThoughtMetaEs(slug)!;
+  const { content } = matter(fs.readFileSync(file, "utf8"));
+  const processed = await remark().use(html).process(content);
+  return { ...meta, contentHtml: processed.toString() };
+}
+
+// Tiempo de lectura en español para un ensayo en inglés (si no hay traducción)
+export function readingTimeLabelEs(enLabel: string): string {
+  const m = enLabel.match(/\d+/);
+  return m ? `${m[0]} min de lectura` : enLabel;
 }

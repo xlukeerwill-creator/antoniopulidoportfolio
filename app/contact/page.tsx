@@ -4,6 +4,7 @@ import BackToIndex from "@/components/layout/BackToIndex";
 import Marquee from "@/components/ui/Marquee";
 import { useIsomorphicLayoutEffect } from "@/hooks/useIsomorphicLayoutEffect";
 import { gsap } from "@/lib/gsap";
+import { T } from "@/lib/i18n";
 
 export default function ContactPage() {
   const pageRef = useRef<HTMLElement>(null);
@@ -35,23 +36,23 @@ export default function ContactPage() {
           data-contact-el
         >
           <p className="font-mono text-[11px] uppercase tracking-[0.25em] text-text-muted">
-            04 — Contact
+            04 — <T en="Contact" es="Contacto" />
           </p>
           <p className="font-mono text-[11px] uppercase tracking-[0.25em] text-text-muted text-right">
-            Open to conversations
+            <T en="Open to conversations" es="Abierto a conversar" />
           </p>
         </div>
 
         <div className="relative -mx-6 md:-mx-10 lg:-mx-16 mb-16 md:mb-24" data-contact-el>
           <Marquee speed={80} className="font-serif italic text-[clamp(4rem,12vw,12rem)] leading-[0.9] text-text-primary">
             <div className="flex gap-16 items-center pr-16">
-              <span>Let&apos;s talk.</span>
+              <span><T en="Let's talk." es="Hablemos." /></span>
               <span className="text-accent">—</span>
-              <span className="not-italic">Let&apos;s build.</span>
+              <span className="not-italic"><T en="Let's build." es="Construyamos." /></span>
               <span className="text-accent">—</span>
-              <span>Let&apos;s talk.</span>
+              <span><T en="Let's talk." es="Hablemos." /></span>
               <span className="text-accent">—</span>
-              <span className="not-italic">Let&apos;s build.</span>
+              <span className="not-italic"><T en="Let's build." es="Construyamos." /></span>
               <span className="text-accent">—</span>
             </div>
           </Marquee>
@@ -60,7 +61,7 @@ export default function ContactPage() {
         <div className="grid grid-cols-1 lg:grid-cols-[1.5fr_1fr] gap-12 lg:gap-24 items-end mb-auto">
           <div className="flex flex-col gap-6" data-contact-el>
             <h1 className="font-mono text-[11px] uppercase tracking-[0.25em] text-text-muted">
-              Drop me a line
+              <T en="Drop me a line" es="Escríbeme" />
             </h1>
             <a
               href="mailto:antonio.pulidosaez@gwu.edu"
@@ -69,8 +70,10 @@ export default function ContactPage() {
               antonio.pulidosaez<span className="italic">@gwu.edu</span>
             </a>
             <p className="font-sans text-text-muted max-w-md text-base md:text-lg mt-4">
-              Always open to conversations about international business, AI,
-              emerging tech — or a good coffee in D.C.
+              <T
+                en="Always open to conversations about international business, AI, emerging tech — or a good coffee in D.C."
+                es="Siempre abierto a charlar sobre negocio internacional, IA y tecnología emergente… o a tomar un buen café en D.C."
+              />
             </p>
           </div>
 
@@ -90,10 +93,10 @@ export default function ContactPage() {
             </div>
             <div className="flex items-center justify-between pb-3 border-b border-rule">
               <span className="font-mono text-[10px] uppercase tracking-[0.25em] text-text-dim">
-                Based in
+                <T en="Based in" es="Desde" />
               </span>
               <span className="font-sans text-sm text-text-primary">
-                Sevilla and Washington, D.C.
+                <T en="Sevilla and Washington, D.C." es="Sevilla y Washington, D.C." />
               </span>
             </div>
           </div>
@@ -107,7 +110,7 @@ export default function ContactPage() {
             © MMXXVI — A. Pulido Sáez
           </p>
           <p className="font-mono text-[10px] uppercase tracking-[0.25em] text-text-dim text-right">
-            Designed & built with care
+            <T en="Designed & built with care" es="Diseñada y construida con cariño" />
           </p>
         </footer>
       </main>

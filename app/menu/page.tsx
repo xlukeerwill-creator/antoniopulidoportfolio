@@ -4,12 +4,14 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useIsomorphicLayoutEffect } from "@/hooks/useIsomorphicLayoutEffect";
 import { gsap } from "@/lib/gsap";
+import { T } from "@/lib/i18n";
+import LangToggle from "@/components/layout/LangToggle";
 
 const entries = [
-  { num: "01", title: "About", href: "/about" },
-  { num: "02", title: "Work", href: "/work" },
-  { num: "03", title: "Blog", href: "/blog", italic: true },
-  { num: "04", title: "Contact", href: "/contact" },
+  { num: "01", title: "About", es: "Sobre mí", href: "/about" },
+  { num: "02", title: "Work", es: "Trayectoria", href: "/work" },
+  { num: "03", title: "Blog", es: "Blog", href: "/blog", italic: true },
+  { num: "04", title: "Contact", es: "Contacto", href: "/contact" },
 ];
 
 export default function MenuPage() {
@@ -50,18 +52,19 @@ export default function MenuPage() {
         <span className="inline-block transition-transform duration-500 group-hover:-translate-x-1">
           ←
         </span>
-        Back to portfolio
+        <T en="Back to portfolio" es="Volver al portfolio" />
       </Link>
+      <LangToggle className="absolute top-6 right-6 md:top-8 md:right-10 z-40 text-text-muted" />
       <h1 className="sr-only">Portfolio Menu — Antonio Pulido Sáez</h1>
       <div
         className="grid grid-cols-2 items-baseline pb-4 border-b border-rule shrink-0 mt-8 md:mt-20"
         data-menu-el
       >
         <p className="font-mono text-[10px] md:text-[11px] uppercase tracking-[0.25em] text-text-muted">
-          Menu
+          <T en="Menu" es="Menú" />
         </p>
         <p className="font-mono text-[10px] md:text-[11px] uppercase tracking-[0.25em] text-text-muted text-right">
-          Select a chapter
+          <T en="Select a chapter" es="Elige un capítulo" />
         </p>
       </div>
       <nav className="flex-1 min-h-0 flex flex-col justify-start lg:justify-center pt-6 lg:pt-0">
@@ -79,7 +82,7 @@ export default function MenuPage() {
             <span
               className={`font-serif text-[clamp(2.75rem,7vw,6rem)] leading-[0.95] text-text-primary group-hover:text-accent transition-all duration-700 ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:translate-x-3 md:group-hover:translate-x-6${entry.italic ? " italic" : ""}`}
             >
-              {entry.title}
+              <T en={entry.title} es={entry.es} />
             </span>
             <span className="font-serif text-xl md:text-2xl text-text-dim group-hover:text-accent group-hover:translate-x-2 transition-all duration-500">
               →

@@ -1,10 +1,17 @@
 "use client";
+import { useState } from "react";
+import { T } from "@/lib/i18n";
 export default function ShareButtons({ title, url }: { title: string; url: string }) {
-  const linkedinUrl = `https://www.linkedin.com/sharing/share-offsite/?url=${url}`;
-  const twitterUrl = `https://twitter.com/intent/tweet?text=${title}&url=${url}`;
+  const [copied, setCopied] = useState(false);
+  const linkedinUrl = `https://www.linkedin.com/sharing/share-offsite/?url=${encodeURIComponent(url)}`;
+  const twitterUrl = `https://twitter.com/intent/tweet?text=${encodeURIComponent(title)}&url=${encodeURIComponent(url)}`;
 
   const copyLink = async () => {
-    await navigator.clipboard.writeText(url);
+    try {
+      await navigator.clipboard.writeText(url);
+      setCopied(true);
+      setTimeout(() => setCopied(false), 2000);
+    } catch {}
   };
 
   return (
@@ -32,7 +39,7 @@ export default function ShareButtons({ title, url }: { title: string; url: strin
         onClick={copyLink}
         className="font-mono text-[11px] uppercase tracking-[0.25em] text-text-primary hover:text-accent transition-colors"
       >
-        Copy Link
+        {copied ? <T en="Copied ✓" es="Copiado ✓" /> : <T en="Copy Link" es="Copiar enlace" />}
       </button>
 
     </div>

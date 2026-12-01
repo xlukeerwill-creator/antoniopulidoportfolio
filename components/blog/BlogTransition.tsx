@@ -3,15 +3,14 @@ import { useEffect } from "react";
 import { useRouter } from "next/navigation";
 
 /*
-  Transición "amanecer" al entrar al blog desde cualquier otra parte de la web.
-  1. Una cortina oscura sube desde abajo con el nombre del blog.
-  2. Se navega al blog.
-  3. La cortina se tiñe de amanecer y se desvanece, mostrando el blog claro.
-  Se monta una sola vez en el layout principal y detecta cualquier enlace a /blog.
+  Transiciones de página de toda la web (se monta una vez en el layout principal):
+  - Entrar al blog: cortina negra con el nombre del blog (playTransition).
+  - Cualquier otro cambio de página: fundido a negro rápido (playFade).
+  - Dentro del blog (portada <-> ensayos): fundido corto en color papel.
+  - Enlaces a secciones de la misma página: desplazamiento suave.
 */
 
 const NAME = "The In-Between";
-const DAWN = "linear-gradient(to bottom, #0a0a0a 0%, #2a1a12 40%, #d98b67 70%, #f5c084 100%)";
 const reduced = () => window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
 function waitFor(check: () => boolean, timeout = 4000) {
@@ -25,80 +24,81 @@ function waitFor(check: () => boolean, timeout = 4000) {
   });
 }
 
+// Entrada al blog: cortina negra.
+// 1. La cortina negra sube desde abajo y cubre la pantalla.
+// 2. "The In-Between" sube desde una máscara, como el nombre del portfolio.
+// 3. Se cambia de página por detrás.
+// 4. El título sale hacia arriba y la cortina sigue subiendo hasta
+//    desaparecer por arriba, descubriendo el blog. Todo en una dirección.
 async function playTransition(go: () => void, target: string) {
-  const overlay = document.createElement("div");
-  overlay.setAttribute("aria-hidden", "true");
-  Object.assign(overlay.style, {
-    position: "fixed",
-    inset: "0",
-    zIndex: "9999",
-    background: "#0a0a0a",
-    display: "grid",
-    placeItems: "center",
-    pointerEvents: "none",
-    clipPath: "inset(100% 0 0 0)",
+  const ease = "cubic-bezier(0.76, 0, 0.24, 1)";
+  const easeOut = "cubic-bezier(0.16, 1, 0.3, 1)";
+
+  const curtain = document.createElement("div");
+  curtain.setAttribute("aria-hidden", "true");
+  Object.assign(curtain.style, {
+    position: "fixed", inset: "0", zIndex: "9999", pointerEvents: "none",
+    background: "#0a0a0a", display: "grid", placeItems: "center",
+    transform: "translateY(100%)",
   } as CSSStyleDeclaration);
 
-  const dawn = document.createElement("div");
-  Object.assign(dawn.style, { position: "absolute", inset: "0", background: DAWN, opacity: "0" });
-
+  const mask = document.createElement("div");
+  Object.assign(mask.style, { overflow: "hidden", padding: "0.1em 0.2em" } as CSSStyleDeclaration);
   const title = document.createElement("div");
   title.textContent = NAME;
   Object.assign(title.style, {
-    position: "relative",
     fontFamily: "var(--font-serif), Georgia, serif",
-    fontSize: "clamp(2.5rem, 7vw, 6rem)",
-    letterSpacing: "-0.02em",
-    color: "#ebe5d6",
-    opacity: "0",
-    transform: "translateY(16px)",
-  });
+    fontSize: "clamp(2.6rem, 8vw, 6.5rem)",
+    letterSpacing: "-0.02em", lineHeight: "1.05", color: "#ebe5d6",
+    whiteSpace: "nowrap", transform: "translateY(110%)",
+  } as CSSStyleDeclaration);
+  mask.appendChild(title);
+  curtain.appendChild(mask);
+  document.body.appendChild(curtain);
 
-  overlay.append(dawn, title);
-  document.body.appendChild(overlay);
-
-  // 1. La cortina sube
-  await overlay.animate([{ clipPath: "inset(100% 0 0 0)" }, { clipPath: "inset(0% 0 0 0)" }], {
-    duration: 650,
-    easing: "cubic-bezier(0.65, 0, 0.35, 1)",
-    fill: "forwards",
+  // 1. Sube la cortina
+  await curtain.animate([{ transform: "translateY(100%)" }, { transform: "translateY(0%)" }], {
+    duration: 750, easing: ease, fill: "forwards",
   }).finished;
-  title.animate([{ opacity: 0, transform: "translateY(16px)" }, { opacity: 1, transform: "translateY(0)" }], {
-    duration: 500,
-    easing: "cubic-bezier(0.16, 1, 0.3, 1)",
-    fill: "forwards",
+
+  // 2. Aparece el título
+  title.animate([{ transform: "translateY(110%)" }, { transform: "translateY(0%)" }], {
+    duration: 800, easing: easeOut, fill: "forwards",
   });
 
-  // 2. Navegar mientras la cortina tapa la pantalla
+  // 3. Cambio de página mientras se lee
   go();
   await Promise.all([
     waitFor(() => window.location.pathname.startsWith(target) && !!document.querySelector(".blog-theme")),
-    new Promise((r) => setTimeout(r, 550)),
+    new Promise((r) => setTimeout(r, 1000)),
   ]);
   window.scrollTo(0, 0);
 
-  // 3. Amanecer y salida
-  dawn.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 700, easing: "ease-in-out", fill: "forwards" });
-  await title.animate([{ color: "#ebe5d6" }, { color: "#ffffff" }], { duration: 700, fill: "forwards" }).finished;
-  title.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 300, easing: "ease-out", fill: "forwards" });
-  await overlay.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 750, easing: "ease-out", fill: "forwards" }).finished;
-  overlay.remove();
+  // 4. Sale el título y la cortina sigue su camino hacia arriba
+  await title.animate([{ transform: "translateY(0%)" }, { transform: "translateY(-110%)" }], {
+    duration: 450, easing: "cubic-bezier(0.7, 0, 0.84, 0)", fill: "forwards",
+  }).finished;
+  await curtain.animate([{ transform: "translateY(0%)" }, { transform: "translateY(-100%)" }], {
+    duration: 850, easing: ease, fill: "forwards",
+  }).finished;
+  curtain.remove();
 }
 
-// Fundido a negro rápido para los cambios de página fuera del blog.
-async function playFade(go: () => void, target: string, scrollY = 0) {
+async function playFade(go: () => void, target: string, scrollY = 0, color = "#0a0a0a", hash = "") {
   const overlay = document.createElement("div");
   overlay.setAttribute("aria-hidden", "true");
   Object.assign(overlay.style, {
     position: "fixed", inset: "0", zIndex: "9999", pointerEvents: "none",
-    background: "#0a0a0a", opacity: "0",
+    background: color, opacity: "0",
   } as CSSStyleDeclaration);
   document.body.appendChild(overlay);
   await overlay.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 220, easing: "ease-in", fill: "forwards" }).finished;
   go();
   await waitFor(() => window.location.pathname === target);
   await new Promise((r) => setTimeout(r, 80));
-  window.scrollTo(0, scrollY);
+  const anchor = hash ? document.getElementById(decodeURIComponent(hash.slice(1))) : null;
+  if (anchor) window.scrollTo(0, anchor.getBoundingClientRect().top + window.scrollY - 16);
+  else window.scrollTo(0, scrollY);
   await overlay.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 380, easing: "ease-out", fill: "forwards" }).finished;
   overlay.remove();
 }
@@ -157,7 +157,8 @@ export default function BlogTransition() {
         }
         return;
       }
-      if (samePage || (fromBlog && toBlog)) return; // dentro del blog: navegación normal
+      if (samePage) return;
+      const insideBlog = fromBlog && toBlog; // p. ej. portada -> ensayo: fundido en color papel
 
       // Al salir del blog, recordamos dónde estabas para poder volver ahí
       if (fromBlog && !toBlog) {
@@ -188,11 +189,13 @@ export default function BlogTransition() {
       }
       running = true;
       router.prefetch(url.pathname);
-      const play = returning
-        ? playFade(() => router.push(href, { scroll: false }), url.pathname, back)
-        : entering
-          ? playTransition(() => router.push(href), "/blog")
-          : playFade(() => router.push(href), url.pathname);
+      const play = insideBlog
+        ? playFade(() => router.push(href, { scroll: false }), url.pathname, 0, "#f4f0e6", url.hash)
+        : returning
+          ? playFade(() => router.push(href, { scroll: false }), url.pathname, back)
+          : entering
+            ? playTransition(() => router.push(href), "/blog")
+            : playFade(() => router.push(href), url.pathname);
       play.finally(() => {
         running = false;
       });

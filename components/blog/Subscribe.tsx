@@ -1,5 +1,6 @@
 "use client";
 import { useState } from "react";
+import { useLang, pick, T } from "@/lib/i18n";
 
 type State = "idle" | "sending" | "done" | "error";
 
@@ -7,6 +8,7 @@ export default function Subscribe() {
   const [email, setEmail] = useState("");
   const [state, setState] = useState<State>("idle");
   const [message, setMessage] = useState("");
+  const { lang } = useLang();
 
   async function submit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
@@ -25,10 +27,10 @@ export default function Subscribe() {
     setState("error");
     setMessage(
       data.error === "invalid_email"
-        ? "That email doesn't look right."
+        ? pick(lang, "That email doesn't look right.", "Ese email no parece correcto.")
         : data.error === "not_configured"
-          ? "Subscriptions open very soon."
-          : "Something went wrong. Please try again."
+          ? pick(lang, "Subscriptions open very soon.", "La suscripción abre muy pronto.")
+          : pick(lang, "Something went wrong. Please try again.", "Algo ha fallado. Inténtalo de nuevo.")
     );
   }
 
@@ -38,15 +40,17 @@ export default function Subscribe() {
         <div>
           <p className="font-mono text-[10px] md:text-[11px] uppercase tracking-[0.25em] text-accent mb-4">Newsletter</p>
           <h2 className="font-serif text-4xl md:text-5xl leading-[1.02] tracking-[-0.015em]">
-            New essays, straight to your inbox.
+            <T en="New essays, straight to your inbox." es="Nuevos ensayos, directos a tu email." />
           </h2>
           <p className="mt-4 font-sans text-base md:text-lg text-text-muted max-w-md">
-            One email when something new is out. No spam, unsubscribe anytime.
+            <T en="One email when something new is out. No spam, unsubscribe anytime." es="Un email cuando publique algo nuevo. Sin spam, y te puedes dar de baja cuando quieras." />
           </p>
         </div>
 
         {state === "done" ? (
-          <p className="font-serif italic text-2xl md:text-3xl">Thank you — you&apos;re on the list.</p>
+          <p className="font-serif italic text-2xl md:text-3xl">
+            <T en="Thank you — you're on the list." es="Gracias, ya estás en la lista." />
+          </p>
         ) : (
           <form onSubmit={submit} className="flex flex-col sm:flex-row gap-3">
             {/* Campo oculto anti-bots */}
@@ -68,7 +72,7 @@ export default function Subscribe() {
               disabled={state === "sending"}
               className="h-12 md:h-14 px-6 rounded-[10px] bg-accent text-[#f4f0e6] font-sans text-base hover:bg-accent-hover transition-colors disabled:opacity-60"
             >
-              {state === "sending" ? "Subscribing…" : "Subscribe"}
+              {state === "sending" ? pick(lang, "Subscribing…", "Suscribiendo…") : pick(lang, "Subscribe", "Suscribirme")}
             </button>
             {state === "error" && <p className="sm:basis-full text-sm text-accent">{message}</p>}
           </form>

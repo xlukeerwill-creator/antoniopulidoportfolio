@@ -2,12 +2,13 @@
 export const BLOG = {
   name: "The In-Between",
   tagline: "Essays on business, law, technology — and on living between Sevilla and Washington, D.C.",
+  taglineEs: "Ensayos sobre negocios, derecho, tecnología y sobre vivir entre Sevilla y Washington, D.C.",
   author: "Antonio Pulido Sáez",
   siteUrl: "https://antoniopulidosaez.com",
   linkedin: "https://linkedin.com/in/antoniopulidosaez/",
-  // Ilustraciones de la portada (misma composición, distinta ciudad)
+  // Ciudades de la ilustración de portada
   scenes: {
-    from: { src: "/images/blog/sevilla.png", label: "Sevilla" },
-    to: { src: "/images/blog/washington.png", label: "Washington, D.C." },
+    from: { label: "Sevilla" },
+    to: { label: "Washington, D.C." },
   },
 };

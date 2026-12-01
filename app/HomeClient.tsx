@@ -7,7 +7,8 @@ const Preloader = dynamic(() => import("@/components/preloader/Preloader"), { ss
 
 const useIsoLayoutEffect = typeof window !== "undefined" ? useLayoutEffect : useEffect;
 
-// El preloader solo se ve una vez por visita
+// El preloader solo se ve una vez por visita: si la persona ya ha estado
+// en cualquier página de la web (en esta pestaña), se salta.
 const VISIT_KEY = "aps-visited";
 let preloaderShownThisSession = false;
 
@@ -22,9 +23,10 @@ function alreadyVisited() {
 
 interface Props {
   latestTitle: string | null;
+  latestTitleEs?: string | null;
 }
 
-export default function HomeClient({ latestTitle }: Props) {
+export default function HomeClient({ latestTitle, latestTitleEs }: Props) {
   const [phase, setPhase] = useState<"pending" | "preloader" | "ready">("pending");
 
   useIsoLayoutEffect(() => {
@@ -42,7 +44,7 @@ export default function HomeClient({ latestTitle }: Props) {
   return (
     <main className="min-h-screen bg-bg-primary text-text-primary">
       {phase === "preloader" && <Preloader onComplete={handlePreloaderComplete} />}
-      {phase === "ready" && <Gate latestTitle={latestTitle} />}
+      {phase === "ready" && <Gate latestTitle={latestTitle} latestTitleEs={latestTitleEs} />}
     </main>
   );
 }
