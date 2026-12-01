@@ -1,0 +1,145 @@
+"use client";
+import { useEffect, useState } from "react";
+import Link from "next/link";
+import Image from "next/image";
+import { skyAt } from "@/components/blog/sky";
+import "./gate.css";
+
+/*
+  Pantalla de entrada: saludo personal + dos puertas (Portfolio / Blog).
+  - El saludo depende de la hora de quien visita.
+  - La puerta del blog lleva un trozo del cielo del blog a la hora actual.
+*/
+
+type Props = {
+  latestTitle?: string | null;
+};
+
+function greetingFor(hour: number) {
+  if (hour >= 5 && hour < 12) return "Good morning.";
+  if (hour >= 12 && hour < 19) return "Good afternoon.";
+  return "Good evening.";
+}
+
+export default function Gate({ latestTitle }: Props) {
+  const [now, setNow] = useState<{ hour: number } | null>(null);
+
+  useEffect(() => {
+    const update = () => {
+      const d = new Date();
+      setNow({ hour: d.getHours() + d.getMinutes() / 60 });
+    };
+    update();
+    const id = setInterval(update, 30_000);
+    return () => clearInterval(id);
+  }, []);
+
+  const sky = skyAt(now?.hour ?? 12);
+
+  return (
+    <section className="min-h-[100svh] bg-bg-primary text-text-primary container-x pt-6 md:pt-8 pb-8 flex flex-col">
+      {/* Barra superior */}
+      <div className="gate-rise flex items-baseline justify-between pb-4 border-b border-rule font-mono text-[10px] md:text-[11px] uppercase tracking-[0.25em] text-text-muted">
+        <span>A. Pulido Sáez</span>
+        <span>Sevilla · Washington, D.C.</span>
+      </div>
+
+      {/* Saludo */}
+      <div className="pt-10 md:pt-12 lg:pt-14 max-w-4xl">
+        <p className="gate-rise font-serif italic text-accent text-2xl md:text-3xl mb-4" style={{ animationDelay: "0.05s" }}>
+          Hola — hello there.
+        </p>
+        <h1
+          className="gate-rise font-serif text-[clamp(2.2rem,4.4vw,4.25rem)] leading-[1.02] tracking-[-0.02em]"
+          style={{ animationDelay: "0.12s" }}
+        >
+          I&apos;m Antonio. Lawyer by training, working where business, law and technology meet.
+        </h1>
+        <p
+          className="gate-rise mt-6 md:mt-8 font-mono text-[11px] uppercase tracking-[0.25em] text-text-muted"
+          style={{ animationDelay: "0.2s" }}
+        >
+          Where would you like to start?
+        </p>
+      </div>
+
+      {/* Las dos puertas */}
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-4 md:gap-6 mt-8 md:mt-10 flex-1 md:max-h-[420px]">
+        {/* Portfolio */}
+        <Link
+          href="/portfolio"
+          className="gate-rise gate-door group relative overflow-hidden border border-rule-strong min-h-[220px] md:min-h-[320px] flex"
+          style={{ animationDelay: "0.3s" }}
+        >
+          <div className="absolute inset-y-0 right-0 w-[48%] md:w-[46%]">
+            <Image
+              src="/images/antonio-hero.png"
+              alt="Antonio Pulido Sáez"
+              fill
+              sizes="(max-width: 768px) 50vw, 25vw"
+              className="object-cover object-top grayscale transition-all duration-700 group-hover:grayscale-0 group-hover:scale-[1.03]"
+            />
+            <div className="absolute inset-0 bg-gradient-to-r from-bg-primary via-bg-primary/30 to-transparent" />
+          </div>
+          <div className="relative z-10 flex flex-col justify-between p-6 md:p-8 w-[62%]">
+            <span className="font-mono text-[10px] uppercase tracking-[0.25em] text-text-dim">01</span>
+            <div>
+              <h2 className="font-serif text-4xl md:text-6xl leading-none transition-colors duration-500 group-hover:text-accent">
+                The Portfolio
+              </h2>
+              <p className="mt-3 font-sans text-sm md:text-base text-text-muted max-w-xs">
+                Who I am, where I&apos;ve worked and what I&apos;m building toward.
+              </p>
+              <span className="mt-5 inline-flex items-center gap-3 font-mono text-[10px] md:text-[11px] uppercase tracking-[0.25em]">
+                Enter
+                <span className="inline-block transition-transform duration-500 group-hover:translate-x-2">→</span>
+              </span>
+            </div>
+          </div>
+        </Link>
+
+        {/* Blog */}
+        <Link
+          href="/blog"
+          className="gate-rise gate-door group relative overflow-hidden border border-rule-strong min-h-[220px] md:min-h-[320px] flex"
+          style={{ animationDelay: "0.4s" }}
+        >
+          <div
+            className="absolute inset-0 transition-opacity duration-700 opacity-70 group-hover:opacity-100"
+            style={{ background: `linear-gradient(to bottom, ${sky.top} 0%, ${sky.mid} 60%, ${sky.bottom} 100%)` }}
+          />
+          <div className="absolute inset-0 bg-gradient-to-t from-bg-primary/85 via-bg-primary/25 to-transparent" />
+          <div className="relative z-10 flex flex-col justify-between p-6 md:p-8 w-full text-white">
+            <span className="font-mono text-[10px] uppercase tracking-[0.25em] opacity-80">02</span>
+            <div>
+              <h2 className="font-serif text-4xl md:text-6xl leading-none">The Blog</h2>
+              <p className="mt-3 font-sans text-sm md:text-base opacity-85 max-w-sm">
+                Essays on business, law, technology, and living between two cities.
+              </p>
+              {latestTitle && (
+                <p className="mt-4 font-serif italic text-base md:text-lg opacity-95">
+                  Latest — {latestTitle}
+                </p>
+              )}
+              <span className="mt-5 inline-flex items-center gap-3 font-mono text-[10px] md:text-[11px] uppercase tracking-[0.25em]">
+                Read
+                <span className="inline-block transition-transform duration-500 group-hover:translate-x-2">→</span>
+              </span>
+            </div>
+          </div>
+        </Link>
+      </div>
+
+      {/* Pie */}
+      <div
+        className="gate-rise mt-8 flex flex-wrap items-baseline justify-between gap-4 font-mono text-[10px] uppercase tracking-[0.25em] text-text-dim"
+        style={{ animationDelay: "0.5s" }}
+      >
+        <span>Sevilla · Washington, D.C.</span>
+        <Link href="/contact?from=start" className="hover:text-accent transition-colors">
+          Or just say hello →
+        </Link>
+      </div>
+    </section>
+  );
+}

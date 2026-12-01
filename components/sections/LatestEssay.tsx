@@ -36,7 +36,7 @@ export default function LatestEssay({ essay, formattedDate }: Props) {
       </div>
 
       <Link
-        href={`/thoughts/${essay.slug}`}
+        href={`/blog/${essay.slug}`}
         prefetch={true}
         className="group block active:opacity-80 transition-opacity"
       >
@@ -95,7 +95,7 @@ export default function LatestEssay({ essay, formattedDate }: Props) {
           More essays
         </p>
         <Link
-          href="/thoughts"
+          href="/blog"
           prefetch={true}
           className="font-mono text-[10px] uppercase tracking-[0.25em] text-accent active:text-accent-hover"
         >

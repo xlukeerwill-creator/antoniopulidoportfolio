@@ -8,7 +8,7 @@ import { gsap } from "@/lib/gsap";
 const entries = [
   { num: "01", title: "About", href: "/about" },
   { num: "02", title: "Work", href: "/work" },
-  { num: "03", title: "Thoughts", href: "/thoughts", italic: true },
+  { num: "03", title: "Blog", href: "/blog", italic: true },
   { num: "04", title: "Contact", href: "/contact" },
 ];
 
@@ -19,7 +19,7 @@ export default function Index() {
   useEffect(() => {
     router.prefetch("/about");
     router.prefetch("/work");
-    router.prefetch("/thoughts");
+    router.prefetch("/blog");
     router.prefetch("/contact");
   }, [router]);
 

@@ -1,0 +1,19 @@
+/* Entrada de la home */
+@keyframes gateRise {
+  from { opacity: 0; transform: translateY(20px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+.gate-rise {
+  animation: gateRise 0.9s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+.gate-door {
+  transition: border-color 0.5s ease, transform 0.5s cubic-bezier(0.16, 1, 0.3, 1);
+}
+.gate-door:hover {
+  border-color: var(--color-accent);
+  transform: translateY(-4px);
+}
+@media (prefers-reduced-motion: reduce) {
+  .gate-rise { animation: none; }
+  .gate-door:hover { transform: none; }
+}

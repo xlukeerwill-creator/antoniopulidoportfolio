@@ -13,61 +13,40 @@ interface HeroProps {
 export default function Hero({ startAnimation, instantVisible = false }: HeroProps) {
   const sectionRef = useRef<HTMLElement>(null);
 
-  const handleScrollToLatest = () => {
-    const target = document.getElementById("latest-essay");
-    if (target) {
-      target.scrollIntoView({ behavior: "smooth", block: "start" });
-    }
-  };
-
   useIsomorphicLayoutEffect(() => {
     const ctx = gsap.context(() => {
       if (instantVisible) {
         gsap.set("[data-hero-line]", { yPercent: 0, opacity: 1 });
         gsap.set("[data-hero-glow]", { opacity: 1 });
         gsap.set("[data-hero-photo]", { opacity: 1, x: 0, scale: 1 });
-        gsap.set("[data-hero-bgmobile]", { opacity: 1, scale: 1 });
         gsap.set("[data-hero-tag]", { opacity: 1, y: 0 });
         gsap.set("[data-hero-bio]", { opacity: 1, y: 0 });
         gsap.set("[data-hero-scroll]", { opacity: 1, y: 0 });
-        gsap.set("[data-hero-whatsnew]", { opacity: 1, y: 0 });
-        gsap.set("[data-hero-bottomnav]", { opacity: 1, y: 0 });
         return;
       }
 
       gsap.set("[data-hero-line]", { yPercent: 110 });
       gsap.set("[data-hero-glow]", { opacity: 0 });
       gsap.set("[data-hero-photo]", { opacity: 0, x: 30, scale: 0.96 });
-      gsap.set("[data-hero-bgmobile]", { opacity: 0, scale: 1.05 });
       gsap.set("[data-hero-tag]", { opacity: 0, y: 20 });
       gsap.set("[data-hero-bio]", { opacity: 0, y: 20 });
       gsap.set("[data-hero-scroll]", { opacity: 0, y: 10 });
-      gsap.set("[data-hero-whatsnew]", { opacity: 0, y: 15 });
-      gsap.set("[data-hero-bottomnav]", { opacity: 0, y: 30 });
 
       if (!startAnimation) return;
 
       const tl = gsap.timeline({ delay: 0.1 });
 
-      tl.to("[data-hero-bgmobile]", {
-        opacity: 1,
-        scale: 1,
-        duration: 1.8,
-        ease: "power3.out",
-      })
-        .to("[data-hero-line]", {
+      tl.to("[data-hero-line]", {
           yPercent: 0,
           duration: 1.1,
           stagger: 0.14,
           ease: "power4.out",
-        }, "-=1.4")
+        })
         .to("[data-hero-glow]", { opacity: 1, duration: 1.8, ease: "power2.out" }, "-=0.8")
         .to("[data-hero-photo]", { opacity: 1, x: 0, scale: 1, duration: 1.4, ease: "power3.out" }, "-=1.6")
         .to("[data-hero-tag]", { opacity: 1, y: 0, duration: 0.9, ease: "power3.out" }, "-=0.9")
         .to("[data-hero-bio]", { opacity: 1, y: 0, duration: 0.8 }, "-=0.6")
-        .to("[data-hero-scroll]", { opacity: 1, y: 0, duration: 0.6 }, "-=0.4")
-        .to("[data-hero-whatsnew]", { opacity: 1, y: 0, duration: 0.7, ease: "power3.out" }, "-=0.2")
-        .to("[data-hero-bottomnav]", { opacity: 1, y: 0, duration: 0.7, ease: "power2.out" }, "-=0.5");
+        .to("[data-hero-scroll]", { opacity: 1, y: 0, duration: 0.6 }, "-=0.4");
     }, sectionRef);
 
     return () => ctx.revert();
@@ -76,76 +55,15 @@ export default function Hero({ startAnimation, instantVisible = false }: HeroPro
   return (
     <section
       ref={sectionRef}
-      className="relative h-screen max-h-screen lg:h-screen lg:max-h-screen flex flex-col container-x overflow-hidden pt-6 md:pt-8 pb-24 md:pb-8 lg:pb-8"
-      style={{ height: "100vh", maxHeight: "100vh" }}
+      className="relative min-h-[100svh] lg:h-screen lg:max-h-screen flex flex-col container-x overflow-hidden pt-6 md:pt-8 pb-14 lg:pb-8"
     >
-      {/* Foto difuminada de fondo — solo móvil — lado derecho */}
-      <div
-        className="lg:hidden absolute inset-0 pointer-events-none overflow-hidden z-0"
-        aria-hidden="true"
-      >
-        <div
-          className="absolute top-[8%] right-0 h-[92%] w-[65%]"
-          data-hero-bgmobile
-          style={{
-            opacity: 0,
-            WebkitMaskImage:
-              "linear-gradient(to left, #000 50%, rgba(0,0,0,0.85) 75%, transparent 100%)",
-            maskImage:
-              "linear-gradient(to left, #000 50%, rgba(0,0,0,0.85) 75%, transparent 100%)",
-          }}
-        >
-          <div
-            className="relative w-full h-full"
-            style={{
-              filter: "blur(0.5px) saturate(0.95) brightness(0.95) contrast(1.05)",
-            }}
-          >
-            <Image
-              src="/images/antonio-bg-mobile.jpg"
-              alt=""
-              fill
-              priority
-              sizes="65vw"
-              className="object-cover"
-              style={{
-                objectPosition: "55% 22%",
-              }}
-            />
-          </div>
-          {/* Capa burgundy sutil para tintar la foto y casarla con tu paleta */}
-          <div
-            className="absolute inset-0 pointer-events-none"
-            style={{
-              background:
-                "linear-gradient(to left, rgba(168,55,31,0.10) 0%, rgba(168,55,31,0.05) 50%, transparent 100%)",
-              mixBlendMode: "multiply",
-            }}
-          />
-          {/* Capa oscura — más fuerte y extendida para garantizar legibilidad del texto */}
-          <div
-            className="absolute inset-0 pointer-events-none"
-            style={{
-              background:
-                "linear-gradient(to left, rgba(10,10,10,0) 0%, rgba(10,10,10,0.50) 45%, rgba(10,10,10,0.92) 100%)",
-            }}
-          />
-        </div>
-      </div>
-
-      {/* Gradiente vivo de fondo (solo móvil) — debajo de la foto */}
-      <div
-        className="lg:hidden absolute inset-0 pointer-events-none overflow-hidden z-0"
-        aria-hidden="true"
-      >
-        <div className="hero-bg-gradient absolute inset-0 opacity-50" />
-      </div>
-
       <div className="relative grid grid-cols-2 items-center pb-4 border-b border-rule shrink-0 z-10">
-        <p className="hidden md:block font-mono text-[11px] uppercase tracking-[0.2em] text-text-muted">
-          A. Pulido Sáez — Portfolio
-        </p>
-        <span className="md:hidden" />
+        <Link href="/" className="hidden md:inline-flex group items-center gap-2 font-mono text-[11px] uppercase tracking-[0.2em] text-text-muted hover:text-accent transition-colors duration-500">
+          <span className="inline-block transition-transform duration-500 group-hover:-translate-x-1">←</span>
+          <span className="group-hover:hidden">A. Pulido Sáez — Portfolio</span>
+          <span className="hidden group-hover:inline">Back to the entrance</span>
+        </Link>
+        <Link href="/" className="md:hidden font-mono text-[10px] uppercase tracking-[0.2em] text-text-muted active:text-accent">← Start</Link>
         <div className="text-right">
           <p className="hidden md:block font-mono text-[11px] uppercase tracking-[0.2em] text-text-muted">
             Washington D.C. · MMXXVI
@@ -193,19 +111,10 @@ export default function Hero({ startAnimation, instantVisible = false }: HeroPro
             data-hero-bio
             style={{ opacity: 0 }}
           >
-            {/* Versión móvil — más concisa */}
-            <span className="md:hidden">
-              MSc International Business candidate at George Washington
-              University, with a legal background from Spain. Focused on how AI
-              is reshaping global business and professional services.
-            </span>
-            {/* Versión desktop — completa */}
-            <span className="hidden md:inline">
-              MSc International Business candidate at The George Washington
-              University, with a legal background from Spain. Focused on how AI
-              and emerging technology are reshaping global business, strategy, and
-              the future of professional services.
-            </span>
+            MSc International Business candidate at The George Washington
+            University, with a legal background from Spain. Focused on how AI
+            and emerging technology are reshaping global business, strategy, and
+            the future of professional services.
           </p>
 
           {/* Botón "Enter the portfolio" — solo desktop */}
@@ -224,28 +133,15 @@ export default function Hero({ startAnimation, instantVisible = false }: HeroPro
             </span>
           </Link>
 
-          {/* What's new — solo móvil */}
-          <button
-            onClick={handleScrollToLatest}
-            className="lg:hidden mt-6 self-center group relative inline-flex items-center justify-center gap-3 px-7 py-4 border border-accent/40 bg-bg-primary/50 backdrop-blur-sm active:bg-accent/15 active:border-accent transition-all duration-300"
-            data-hero-whatsnew
-            style={{ opacity: 0 }}
-            aria-label="Scroll to latest essay"
-          >
-            <span className="font-mono text-[12px] uppercase tracking-[0.3em] text-accent">
-              what&apos;s new
-            </span>
-            <span className="hero-arrow-pulse font-serif text-xl text-accent leading-none">↓</span>
-          </button>
         </div>
 
-        {/* Foto desktop — sin cambios */}
+        {/* Foto + ficha (móvil y escritorio) */}
         <div
-          className="hidden lg:flex relative flex-col gap-5 w-full"
+          className="flex relative flex-col gap-5 w-full"
           data-hero-photo
           style={{ opacity: 0 }}
         >
-          <div className="relative w-full max-w-[400px] mx-auto lg:mx-0">
+          <div className="relative w-full max-w-[300px] sm:max-w-[360px] lg:max-w-[400px] mx-auto lg:mx-0">
             <div
               data-hero-glow
               className="absolute top-[5%] left-1/2 -translate-x-1/2 w-[75%] aspect-square rounded-full pointer-events-none"
@@ -280,66 +176,36 @@ export default function Hero({ startAnimation, instantVisible = false }: HeroPro
           <div className="flex flex-col gap-2 max-w-[400px] mx-auto lg:mx-0 w-full">
             <div className="flex items-baseline gap-3 pb-1.5 border-b border-rule">
               <span className="font-mono text-[10px] uppercase tracking-[0.25em] text-text-dim w-24 shrink-0">Path</span>
-              <span className="font-sans text-xs text-text-primary">Sevilla · Madrid · Bologna · Washington D.C.</span>
+              <span className="font-sans text-[13px] lg:text-xs text-text-primary">Sevilla · Madrid · Bologna · Washington D.C.</span>
             </div>
             <div className="flex items-baseline gap-3 pb-1.5 border-b border-rule">
               <span className="font-mono text-[10px] uppercase tracking-[0.25em] text-text-dim w-24 shrink-0">Focus</span>
-              <span className="font-sans text-xs text-text-primary">International Business · AI · Emerging Tech</span>
+              <span className="font-sans text-[13px] lg:text-xs text-text-primary">International Business · AI · Emerging Tech</span>
             </div>
             <div className="flex items-baseline gap-3 pb-1.5 border-b border-rule">
               <span className="font-mono text-[10px] uppercase tracking-[0.25em] text-text-dim w-24 shrink-0">Background</span>
-              <span className="font-sans text-xs text-text-primary">LL.B · Bar-certified (Spain) · MSc (in progress)</span>
+              <span className="font-sans text-[13px] lg:text-xs text-text-primary">LL.B · Bar-certified (Spain) · MSc (in progress)</span>
             </div>
             <div className="flex items-baseline gap-3">
               <span className="font-mono text-[10px] uppercase tracking-[0.25em] text-text-dim w-24 shrink-0">Langs</span>
-              <span className="font-sans text-xs text-text-primary">EN · ES · IT</span>
+              <span className="font-sans text-[13px] lg:text-xs text-text-primary">EN · ES · IT</span>
             </div>
           </div>
+
+          {/* Botón "Enter the portfolio" — móvil */}
+          <Link
+            href="/menu"
+            prefetch={true}
+            className="lg:hidden group flex items-center justify-between gap-6 w-full mt-4 px-6 py-4 border border-text-muted active:border-accent active:bg-accent transition-all duration-500"
+          >
+            <span className="font-mono text-[12px] uppercase tracking-[0.25em] text-text-primary group-active:text-bg-primary">
+              Enter the portfolio
+            </span>
+            <span className="font-serif text-xl text-text-primary group-active:text-bg-primary">→</span>
+          </Link>
         </div>
       </div>
 
-      {/* Bottom-nav fija — solo móvil */}
-      <nav
-        className="lg:hidden fixed bottom-0 left-0 right-0 z-50 bg-bg-primary/90 backdrop-blur-md border-t border-rule"
-        data-hero-bottomnav
-        style={{ opacity: 0 }}
-        aria-label="Quick navigation"
-      >
-        <div className="grid grid-cols-4 gap-0">
-          <Link
-            href="/about"
-            prefetch={true}
-            className="group flex flex-col items-center justify-center gap-1 py-4 active:bg-accent/10 transition-colors"
-          >
-            <span className="font-mono text-[9px] uppercase tracking-[0.25em] text-text-dim group-active:text-accent transition-colors">01</span>
-            <span className="font-serif text-base text-text-primary group-active:text-accent transition-colors">About</span>
-          </Link>
-          <Link
-            href="/work"
-            prefetch={true}
-            className="group flex flex-col items-center justify-center gap-1 py-4 active:bg-accent/10 transition-colors border-l border-rule"
-          >
-            <span className="font-mono text-[9px] uppercase tracking-[0.25em] text-text-dim group-active:text-accent transition-colors">02</span>
-            <span className="font-serif text-base text-text-primary group-active:text-accent transition-colors">Work</span>
-          </Link>
-          <Link
-            href="/thoughts"
-            prefetch={true}
-            className="group flex flex-col items-center justify-center gap-1 py-4 active:bg-accent/10 transition-colors border-l border-rule"
-          >
-            <span className="font-mono text-[9px] uppercase tracking-[0.25em] text-text-dim group-active:text-accent transition-colors">03</span>
-            <span className="font-serif italic text-base text-accent">Thoughts</span>
-          </Link>
-          <Link
-            href="/contact"
-            prefetch={true}
-            className="group flex flex-col items-center justify-center gap-1 py-4 active:bg-accent/10 transition-colors border-l border-rule"
-          >
-            <span className="font-mono text-[9px] uppercase tracking-[0.25em] text-text-dim group-active:text-accent transition-colors">04</span>
-            <span className="font-serif text-base text-text-primary group-active:text-accent transition-colors">Contact</span>
-          </Link>
-        </div>
-      </nav>
     </section>
   );
 }

@@ -1,0 +1,79 @@
+"use client";
+import { useState } from "react";
+
+type State = "idle" | "sending" | "done" | "error";
+
+export default function Subscribe() {
+  const [email, setEmail] = useState("");
+  const [state, setState] = useState<State>("idle");
+  const [message, setMessage] = useState("");
+
+  async function submit(e: React.FormEvent<HTMLFormElement>) {
+    e.preventDefault();
+    const form = new FormData(e.currentTarget);
+    setState("sending");
+    const res = await fetch("/api/subscribe", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ email, website: form.get("website") }),
+    }).catch(() => null);
+    if (res?.ok) {
+      setState("done");
+      return;
+    }
+    const data = res ? await res.json().catch(() => ({})) : {};
+    setState("error");
+    setMessage(
+      data.error === "invalid_email"
+        ? "That email doesn't look right."
+        : data.error === "not_configured"
+          ? "Subscriptions open very soon."
+          : "Something went wrong. Please try again."
+    );
+  }
+
+  return (
+    <section id="subscribe" className="scroll-mt-6 mt-20 md:mt-28 rounded-[14px] bg-bg-secondary px-6 py-10 md:px-14 md:py-16">
+      <div className="grid grid-cols-1 lg:grid-cols-[1fr_1fr] gap-8 lg:gap-16 items-center">
+        <div>
+          <p className="font-mono text-[10px] md:text-[11px] uppercase tracking-[0.25em] text-accent mb-4">Newsletter</p>
+          <h2 className="font-serif text-4xl md:text-5xl leading-[1.02] tracking-[-0.015em]">
+            New essays, straight to your inbox.
+          </h2>
+          <p className="mt-4 font-sans text-base md:text-lg text-text-muted max-w-md">
+            One email when something new is out. No spam, unsubscribe anytime.
+          </p>
+        </div>
+
+        {state === "done" ? (
+          <p className="font-serif italic text-2xl md:text-3xl">Thank you — you&apos;re on the list.</p>
+        ) : (
+          <form onSubmit={submit} className="flex flex-col sm:flex-row gap-3">
+            {/* Campo oculto anti-bots */}
+            <input type="text" name="website" tabIndex={-1} autoComplete="off" className="hidden" aria-hidden />
+            <label htmlFor="subscribe-email" className="sr-only">
+              Email
+            </label>
+            <input
+              id="subscribe-email"
+              type="email"
+              required
+              value={email}
+              onChange={(e) => setEmail(e.target.value)}
+              placeholder="you@example.com"
+              className="flex-1 h-12 md:h-14 px-4 rounded-[10px] bg-bg-primary border border-rule-strong font-sans text-base outline-none focus:border-text-primary transition-colors"
+            />
+            <button
+              type="submit"
+              disabled={state === "sending"}
+              className="h-12 md:h-14 px-6 rounded-[10px] bg-accent text-[#f4f0e6] font-sans text-base hover:bg-accent-hover transition-colors disabled:opacity-60"
+            >
+              {state === "sending" ? "Subscribing…" : "Subscribe"}
+            </button>
+            {state === "error" && <p className="sm:basis-full text-sm text-accent">{message}</p>}
+          </form>
+        )}
+      </div>
+    </section>
+  );
+}

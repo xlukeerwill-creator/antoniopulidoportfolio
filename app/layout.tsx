@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { spaceGrotesk, inter, jetbrainsMono } from "./fonts";
 import "./globals.css";
+import BlogTransition from "@/components/blog/BlogTransition";
 import GoogleAnalytics from "@/components/layout/GoogleAnalytics";
 import MicrosoftClarity from "@/components/layout/MicrosoftClarity";
 
@@ -88,6 +89,7 @@ export default function RootLayout({
         <GoogleAnalytics />
         <MicrosoftClarity />
         {children}
+        <BlogTransition />
       </body>
     </html>
   );

@@ -8,7 +8,7 @@ import { gsap } from "@/lib/gsap";
 const entries = [
   { num: "01", title: "About", href: "/about" },
   { num: "02", title: "Work", href: "/work" },
-  { num: "03", title: "Thoughts", href: "/thoughts", italic: true },
+  { num: "03", title: "Blog", href: "/blog", italic: true },
   { num: "04", title: "Contact", href: "/contact" },
 ];
 
@@ -16,19 +16,10 @@ export default function MenuPage() {
   const sectionRef = useRef<HTMLElement>(null);
   const router = useRouter();
 
-  // Redirección a / en móvil — la bottom-nav ya cubre esta navegación
-  useEffect(() => {
-    if (typeof window === "undefined") return;
-    const isMobile = window.matchMedia("(max-width: 1023px)").matches;
-    if (isMobile) {
-      router.replace("/");
-    }
-  }, [router]);
-
   useEffect(() => {
     router.prefetch("/about");
     router.prefetch("/work");
-    router.prefetch("/thoughts");
+    router.prefetch("/blog");
     router.prefetch("/contact");
   }, [router]);
 
@@ -50,16 +41,16 @@ export default function MenuPage() {
   return (
     <section
       ref={sectionRef}
-      className="hidden lg:flex relative min-h-screen lg:h-screen lg:max-h-screen container-x border-t border-rule flex-col pt-20 md:pt-10 pb-10 md:pb-10 bg-bg-primary text-text-primary"
+      className="flex relative min-h-[100svh] lg:h-screen lg:max-h-screen container-x border-t border-rule flex-col pt-20 md:pt-10 pb-10 md:pb-10 bg-bg-primary text-text-primary"
     >
       <Link
-        href="/"
+        href="/portfolio"
         className="absolute top-6 left-6 md:top-8 md:left-10 z-40 group font-mono text-[11px] uppercase tracking-[0.25em] text-text-muted hover:text-accent transition-colors duration-500 flex items-center gap-2"
       >
         <span className="inline-block transition-transform duration-500 group-hover:-translate-x-1">
           ←
         </span>
-        Back to home
+        Back to portfolio
       </Link>
       <h1 className="sr-only">Portfolio Menu — Antonio Pulido Sáez</h1>
       <div
