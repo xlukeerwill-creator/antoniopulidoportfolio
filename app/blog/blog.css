@@ -76,3 +76,30 @@
   border-radius: 9999px;
   background: var(--color-accent);
 }
+
+/* Reacción "Esto me ha hecho pensar" */
+.react-btn { -webkit-tap-highlight-color: transparent; }
+.react-btn:active { transform: scale(0.97); }
+@keyframes reactPop {
+  0% { transform: scale(1); }
+  35% { transform: scale(1.35) rotate(-8deg); }
+  70% { transform: scale(0.92); }
+  100% { transform: scale(1); }
+}
+.react-pop { animation: reactPop 0.55s cubic-bezier(0.16, 1, 0.3, 1); }
+.react-burst { position: absolute; inset: 0; pointer-events: none; }
+.react-burst i {
+  position: absolute; left: 50%; top: 50%;
+  width: 2px; height: 7px; margin-left: -1px; margin-top: -3.5px;
+  border-radius: 2px; background: currentColor;
+  transform: rotate(var(--a)) translateY(-8px);
+}
+@keyframes reactRay {
+  0% { opacity: 1; transform: rotate(var(--a)) translateY(-8px) scaleY(0.4); }
+  40% { opacity: 1; }
+  100% { opacity: 0; transform: rotate(var(--a)) translateY(-22px) scaleY(1); }
+}
+.react-burst i { animation: reactRay 0.6s cubic-bezier(0.16, 1, 0.3, 1) forwards; }
+@media (prefers-reduced-motion: reduce) {
+  .react-pop, .react-burst i { animation: none; opacity: 0; }
+}

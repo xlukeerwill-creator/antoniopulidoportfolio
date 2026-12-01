@@ -33,8 +33,16 @@ export function unsubscribeUrl(email: string) {
   return `${SITE_URL}/api/unsubscribe?email=${e}&token=${unsubscribeToken(email)}`;
 }
 
-export async function sendEmail(opts: { to: string; subject: string; html: string; text: string }) {
-  const unsub = unsubscribeUrl(opts.to);
+export async function sendEmail(opts: {
+  to: string;
+  subject: string;
+  html: string;
+  text: string;
+  replyTo?: string;
+  unsubscribe?: boolean; // false en los avisos para ti (no son newsletter)
+}) {
+  const withUnsub = opts.unsubscribe !== false;
+  const replyTo = opts.replyTo || process.env.NEWSLETTER_REPLY_TO;
   const res = await fetch("https://api.resend.com/emails", {
     method: "POST",
     headers: {
@@ -44,22 +52,37 @@ export async function sendEmail(opts: { to: string; subject: string; html: strin
     body: JSON.stringify({
       from: process.env.NEWSLETTER_FROM,
       to: [opts.to],
-      ...(process.env.NEWSLETTER_REPLY_TO ? { reply_to: process.env.NEWSLETTER_REPLY_TO } : {}),
+      ...(replyTo ? { reply_to: replyTo } : {}),
       subject: opts.subject,
       html: opts.html,
       text: opts.text,
-      headers: {
-        "List-Unsubscribe": `<${unsub}>`,
-        "List-Unsubscribe-Post": "List-Unsubscribe=One-Click",
-      },
+      ...(withUnsub
+        ? {
+            headers: {
+              "List-Unsubscribe": `<${unsubscribeUrl(opts.to)}>`,
+              "List-Unsubscribe-Post": "List-Unsubscribe=One-Click",
+            },
+          }
+        : {}),
     }),
   });
+  if (!res.ok) console.error("Resend", res.status, await res.text().catch(() => ""));
   return res.ok;
+}
+
+// Firma genérica para enlaces de un solo uso (p. ej. aprobar un comentario desde el email)
+export function signLink(value: string) {
+  return createHmac("sha256", process.env.UNSUBSCRIBE_SECRET || "").update(`link:${value}`).digest("base64url");
+}
+export function validSignedLink(value: string, token: string) {
+  const expected = Buffer.from(signLink(value));
+  const given = Buffer.from(token || "");
+  return expected.length === given.length && timingSafeEqual(expected, given);
 }
 
 // ---------- Plantillas ----------
 
-const esc = (s: string) =>
+export const esc = (s: string) =>
   s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
 
 // Marco común de los emails: fondo papel, tipografía serif, botón burdeos
@@ -125,4 +148,30 @@ ${paras.map(p).join("\n")}
       body,
     }),
   };
+}
+
+// Aviso para ti cuando alguien comenta, con botones para aprobar o borrar
+export function commentNotice(c: { id: number; slug: string; title: string; name: string; email: string | null; body: string }) {
+  const essay = `${SITE_URL}/blog/${c.slug}`;
+  const link = (action: "approve" | "delete") =>
+    `${SITE_URL}/api/comments/moderate?id=${c.id}&action=${action}&token=${signLink(`${c.id}:${action}`)}`;
+  const quote = esc(c.body).replace(/\n/g, "<br>");
+  const html = `<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"></head>
+<body style="margin:0;padding:0;background:#f4f0e6;">
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#f4f0e6;"><tr><td align="center" style="padding:32px 16px;">
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:560px;font-family:Georgia,'Times New Roman',serif;color:#1b1815;">
+<tr><td style="padding-bottom:20px;border-bottom:1px solid rgba(27,24,21,0.12);font-size:24px;">A<span style="color:#a8371f;">.</span>
+<span style="font-family:'Courier New',monospace;font-size:11px;letter-spacing:3px;text-transform:uppercase;color:#7a7266;padding-left:12px;">Nuevo comentario</span></td></tr>
+<tr><td style="padding:28px 0 8px;">
+<p style="font-family:Arial,Helvetica,sans-serif;font-size:14px;color:#5c554b;margin:0 0 6px;">En <a href="${essay}" style="color:#a8371f;">${esc(c.title)}</a></p>
+<p style="font-family:Arial,Helvetica,sans-serif;font-size:14px;color:#5c554b;margin:0 0 20px;"><strong style="color:#1b1815;">${esc(c.name)}</strong>${c.email ? ` · ${esc(c.email)}` : ""}</p>
+<div style="border-left:3px solid #a8371f;padding:4px 0 4px 18px;font-size:19px;line-height:1.55;margin:0 0 28px;">${quote}</div>
+<a href="${link("approve")}" style="display:inline-block;background:#a8371f;color:#f4f0e6;text-decoration:none;font-family:Arial,Helvetica,sans-serif;font-size:15px;padding:13px 24px;border-radius:10px;margin:0 8px 8px 0;">Aprobar y publicar</a>
+<a href="${link("delete")}" style="display:inline-block;background:transparent;color:#5c554b;text-decoration:none;font-family:Arial,Helvetica,sans-serif;font-size:15px;padding:12px 22px;border-radius:10px;border:1px solid rgba(27,24,21,0.24);margin:0 0 8px;">Borrar</a>
+<p style="font-family:Arial,Helvetica,sans-serif;font-size:13px;line-height:1.6;color:#7a7266;margin:22px 0 0;">${
+    c.email ? "Si respondes a este email, tu respuesta le llega directamente a quien ha comentado." : "No ha dejado email, así que solo puedes contestarle en el propio blog."
+  }</p>
+</td></tr></table></td></tr></table></body></html>`;
+  const text = `Nuevo comentario en «${c.title}» (${essay})\n\n${c.name}${c.email ? ` <${c.email}>` : ""}:\n${c.body}\n\nAprobar: ${link("approve")}\nBorrar: ${link("delete")}`;
+  return { subject: `Nuevo comentario de ${c.name} en «${c.title}»`, html, text };
 }

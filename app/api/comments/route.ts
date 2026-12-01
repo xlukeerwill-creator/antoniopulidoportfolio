@@ -1,5 +1,7 @@
 import { NextResponse } from "next/server";
 import { supabase, supabaseConfigured } from "@/lib/supabase";
+import { newsletterConfigured, sendEmail, commentNotice } from "@/lib/newsletter";
+import { getAllThoughtsMeta } from "@/lib/thoughts";
 
 const SLUG = /^[a-z0-9-]{1,120}$/;
 
@@ -35,9 +37,18 @@ export async function POST(req: Request) {
 
   const res = await supabase("comments", {
     method: "POST",
-    headers: { Prefer: "return=minimal" },
+    headers: { Prefer: "return=representation" },
     body: JSON.stringify({ slug, name, email: email || null, body: text }),
   });
   if (!res.ok) return NextResponse.json({ error: "server" }, { status: 500 });
+
+  // Te avisa por email con botones para aprobar o borrar
+  const notifyTo = process.env.COMMENTS_NOTIFY_TO || process.env.NEWSLETTER_REPLY_TO;
+  const [row] = await res.json().catch(() => []);
+  if (row?.id && notifyTo && newsletterConfigured()) {
+    const title = getAllThoughtsMeta().find((p) => p.slug === slug)?.title || slug;
+    const notice = commentNotice({ id: row.id, slug, title, name, email: email || null, body: text });
+    await sendEmail({ to: notifyTo, ...notice, replyTo: email || undefined, unsubscribe: false }).catch(() => false);
+  }
   return NextResponse.json({ ok: true });
 }
