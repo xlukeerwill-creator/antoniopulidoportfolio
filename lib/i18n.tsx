@@ -21,13 +21,10 @@ export function LanguageProvider({ children }: { children: ReactNode }) {
   const [lang, setLangState] = useState<Lang>("en");
 
   useEffect(() => {
-    let initial: Lang = "en";
+    // Siempre empieza en inglés; solo se recuerda el español durante la visita
     try {
-      const saved = localStorage.getItem(KEY);
-      if (saved === "en" || saved === "es") initial = saved;
-      else if (navigator.language?.toLowerCase().startsWith("es")) initial = "es";
+      if (sessionStorage.getItem(KEY) === "es") setLangState("es");
     } catch {}
-    setLangState(initial);
   }, []);
 
   useEffect(() => {
@@ -37,7 +34,7 @@ export function LanguageProvider({ children }: { children: ReactNode }) {
   const setLang = (l: Lang) => {
     setLangState(l);
     try {
-      localStorage.setItem(KEY, l);
+      sessionStorage.setItem(KEY, l);
     } catch {}
   };
 
