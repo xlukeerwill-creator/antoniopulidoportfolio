@@ -1,5 +1,5 @@
 "use client";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import Image from "next/image";
 import { skyAt } from "@/components/blog/sky";
@@ -32,6 +32,26 @@ export default function Gate({ latestTitle, latestTitleEs }: Props) {
   }, []);
 
   const sky = skyAt(now?.hour ?? 12);
+
+  // Móvil: no hay "hover", así que al tocar una puerta se activa el mismo efecto
+  const [touched, setTouched] = useState<"portfolio" | "blog" | null>(null);
+  const touchTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const touch = (door: "portfolio" | "blog") => ({
+    "data-touched": touched === door ? "true" : undefined,
+    onTouchStart: () => {
+      if (touchTimer.current) clearTimeout(touchTimer.current);
+      setTouched(door);
+    },
+    onTouchEnd: () => {
+      touchTimer.current = setTimeout(() => setTouched(null), 900);
+    },
+    onTouchCancel: () => {
+      touchTimer.current = setTimeout(() => setTouched(null), 900);
+    },
+  });
+  useEffect(() => () => {
+    if (touchTimer.current) clearTimeout(touchTimer.current);
+  }, []);
 
   return (
     <section className="min-h-[100svh] bg-bg-primary text-text-primary container-x pt-6 md:pt-8 pb-8 flex flex-col">
@@ -71,23 +91,24 @@ export default function Gate({ latestTitle, latestTitleEs }: Props) {
         {/* Portfolio */}
         <Link
           href="/portfolio"
+          {...touch("portfolio")}
           className="gate-rise gate-door group relative overflow-hidden border border-rule-strong min-h-[220px] md:min-h-[320px] flex"
           style={{ animationDelay: "0.3s" }}
         >
-          <div className="absolute inset-y-0 right-0 w-[48%] md:w-[46%]">
+          <div className="absolute inset-y-0 right-0 w-[48%] md:w-[46%] overflow-hidden">
             <Image
               src="/images/antonio-hero.png"
               alt="Antonio Pulido Sáez"
               fill
               sizes="(max-width: 768px) 50vw, 25vw"
-              className="object-cover object-top grayscale transition-all duration-700 group-hover:grayscale-0 group-hover:scale-[1.03]"
+              className="object-cover object-top grayscale transition-all duration-700 group-hover:grayscale-0 group-hover:scale-[1.03] group-data-[touched=true]:grayscale-0 group-data-[touched=true]:scale-[1.03] group-data-[touched=true]:duration-500"
             />
             <div className="absolute inset-0 bg-gradient-to-r from-bg-primary via-bg-primary/30 to-transparent" />
           </div>
           <div className="relative z-10 flex flex-col justify-between p-6 md:p-8 w-[62%]">
             <span className="font-mono text-[10px] uppercase tracking-[0.25em] text-text-dim">01</span>
             <div>
-              <h2 className="font-serif text-4xl md:text-6xl leading-none transition-colors duration-500 group-hover:text-accent">
+              <h2 className="font-serif text-4xl md:text-6xl leading-none transition-colors duration-500 group-hover:text-accent group-data-[touched=true]:text-accent">
                 <T en="The Portfolio" es="El Portfolio" />
               </h2>
               <p className="mt-3 font-sans text-sm md:text-base text-text-muted max-w-xs">
@@ -95,7 +116,7 @@ export default function Gate({ latestTitle, latestTitleEs }: Props) {
               </p>
               <span className="mt-5 inline-flex items-center gap-3 font-mono text-[10px] md:text-[11px] uppercase tracking-[0.25em]">
                 <T en="Enter" es="Entrar" />
-                <span className="inline-block transition-transform duration-500 group-hover:translate-x-2">→</span>
+                <span className="inline-block transition-transform duration-500 group-hover:translate-x-2 group-data-[touched=true]:translate-x-2">→</span>
               </span>
             </div>
           </div>
@@ -104,11 +125,12 @@ export default function Gate({ latestTitle, latestTitleEs }: Props) {
         {/* Blog */}
         <Link
           href="/blog"
+          {...touch("blog")}
           className="gate-rise gate-door group relative overflow-hidden border border-rule-strong min-h-[220px] md:min-h-[320px] flex"
           style={{ animationDelay: "0.4s" }}
         >
           <div
-            className="absolute inset-0 transition-opacity duration-700 opacity-70 group-hover:opacity-100"
+            className="absolute inset-0 transition-opacity duration-700 opacity-70 group-hover:opacity-100 group-data-[touched=true]:opacity-100"
             style={{ background: `linear-gradient(to bottom, ${sky.top} 0%, ${sky.mid} 60%, ${sky.bottom} 100%)` }}
           />
           <div className="absolute inset-0 bg-gradient-to-t from-bg-primary/85 via-bg-primary/25 to-transparent" />
@@ -126,7 +148,7 @@ export default function Gate({ latestTitle, latestTitleEs }: Props) {
               )}
               <span className="mt-5 inline-flex items-center gap-3 font-mono text-[10px] md:text-[11px] uppercase tracking-[0.25em]">
                 <T en="Read" es="Leer" />
-                <span className="inline-block transition-transform duration-500 group-hover:translate-x-2">→</span>
+                <span className="inline-block transition-transform duration-500 group-hover:translate-x-2 group-data-[touched=true]:translate-x-2">→</span>
               </span>
             </div>
           </div>
