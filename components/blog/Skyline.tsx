@@ -288,7 +288,7 @@ export default function Skyline({ value }: { value: number }) {
           strokeLinecap="round"
         />
       )}
-      <g transform={`translate(${plane.x} ${plane.y}) rotate(${angle})`}>
+      <g transform={`translate(${plane.x.toFixed(1)} ${plane.y.toFixed(1)}) rotate(${angle.toFixed(2)})`}>
         <path
           d="M 22 0 C 22 -3 18 -4 14 -4 L 4 -4 L -8 -20 L -14 -20 L -7 -4 L -16 -4 L -21 -11 L -25 -11 L -22 0 L -25 11 L -21 11 L -16 4 L -7 4 L -14 20 L -8 20 L 4 4 L 14 4 C 18 4 22 3 22 0 Z"
           fill="var(--color-accent)"
