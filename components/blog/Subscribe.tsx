@@ -17,7 +17,7 @@ export default function Subscribe() {
     const res = await fetch("/api/subscribe", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ email, website: form.get("website") }),
+      body: JSON.stringify({ email, lang, website: form.get("website") }),
     }).catch(() => null);
     if (res?.ok) {
       setState("done");

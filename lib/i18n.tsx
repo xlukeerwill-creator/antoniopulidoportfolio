@@ -23,6 +23,9 @@ export function LanguageProvider({ children }: { children: ReactNode }) {
   useEffect(() => {
     // Siempre empieza en inglés; solo se recuerda el español durante la visita
     try {
+      // ?lang=es en el enlace (p. ej. desde la newsletter en español) abre la web en español
+      const fromUrl = new URLSearchParams(window.location.search).get("lang");
+      if (fromUrl === "es" || fromUrl === "en") sessionStorage.setItem(KEY, fromUrl);
       if (sessionStorage.getItem(KEY) === "es") setLangState("es");
     } catch {}
   }, []);
