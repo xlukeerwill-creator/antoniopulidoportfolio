@@ -4,7 +4,6 @@ import { notFound } from "next/navigation";
 import type { Metadata } from "next";
 import BlogHeader from "@/components/blog/BlogHeader";
 import Comments from "@/components/blog/Comments";
-import Reaction from "@/components/blog/Reaction";
 import ReadingProgress from "@/components/blog/ReadingProgress";
 import ShareButtons from "@/app/thoughts/[slug]/ShareButtons";
 import { BLOG } from "@/components/blog/config";
@@ -116,9 +115,7 @@ export default async function BlogPost({ params }: { params: Promise<{ slug: str
           es={es?.contentHtml}
         />
 
-        <Reaction slug={slug} />
-
-        <div className="max-w-3xl mx-auto mt-14 md:mt-16 pt-8 border-t border-rule">
+        <div className="max-w-3xl mx-auto mt-16 md:mt-24 pt-8 border-t border-rule">
           <ShareButtons title={post.title} url={`${BLOG.siteUrl}/blog/${slug}`} />
         </div>
 
