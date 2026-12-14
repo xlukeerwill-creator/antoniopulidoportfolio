@@ -4,8 +4,29 @@ import matter from "gray-matter";
 import { remark } from "remark";
 import html from "remark-html";
 import readingTime from "reading-time";
+import { DEFAULT_AUTHOR } from "./authors";
 
 const thoughtsDirectory = path.join(process.cwd(), "content/thoughts");
+
+/*
+  BORRADORES (draft: true en el front matter)
+  Se ven en local y en las vistas previas de Vercel, pero NUNCA en producción.
+  Vercel marca la web real con VERCEL_ENV=production; ahí los borradores no
+  existen para ninguna página (portada, ensayo, autor, enlaces directos...).
+*/
+export const SHOW_DRAFTS = process.env.VERCEL_ENV !== "production";
+
+function isHiddenDraft(data: { draft?: unknown }): boolean {
+  return data.draft === true && !SHOW_DRAFTS;
+}
+
+// ¿El ensayo (en inglés) es un borrador oculto? La traducción sigue al original.
+function isHiddenSlug(slug: string): boolean {
+  if (SHOW_DRAFTS || !fs.existsSync(thoughtsDirectory)) return false;
+  const file = fs.readdirSync(thoughtsDirectory).find((f) => f.endsWith(".md") && fileNameToSlug(f) === slug);
+  if (!file) return false;
+  return isHiddenDraft(matter(fs.readFileSync(path.join(thoughtsDirectory, file), "utf8")).data);
+}
 
 export type ThoughtMeta = {
   slug: string;
@@ -16,6 +37,10 @@ export type ThoughtMeta = {
   excerpt: string;
   cover?: string;
   pullquote?: string;
+  /** Slug del autor (lib/authors.ts). Por defecto, Antonio. */
+  author: string;
+  /** Borrador: solo visible fuera de producción */
+  draft: boolean;
   readingTime: string;
 };
 
@@ -37,14 +62,15 @@ export function getAllThoughtsMeta(): ThoughtMeta[] {
 
   const fileNames = fs.readdirSync(thoughtsDirectory).filter((f) => f.endsWith(".md"));
 
-  const allThoughts = fileNames.map((fileName) => {
+  const allThoughts = fileNames.flatMap((fileName) => {
     const slug = fileNameToSlug(fileName);
     const fullPath = path.join(thoughtsDirectory, fileName);
     const fileContents = fs.readFileSync(fullPath, "utf8");
     const { data, content } = matter(fileContents);
+    if (isHiddenDraft(data)) return [];
     const stats = readingTime(content);
 
-    return {
+    return [{
       slug,
       title: data.title || "Untitled",
       subtitle: data.subtitle || "",
@@ -53,8 +79,10 @@ export function getAllThoughtsMeta(): ThoughtMeta[] {
       excerpt: data.excerpt || "",
       cover: data.cover || undefined,
       pullquote: data.pullquote || undefined,
+      author: data.author || DEFAULT_AUTHOR,
+      draft: data.draft === true,
       readingTime: stats.text, // p.ej. "3 min read"
-    } as ThoughtMeta;
+    } as ThoughtMeta];
   });
 
   // Ordenar por fecha descendente (los más recientes primero)
@@ -73,6 +101,7 @@ export async function getThoughtBySlug(slug: string): Promise<Thought | null> {
   const fullPath = path.join(thoughtsDirectory, fileName);
   const fileContents = fs.readFileSync(fullPath, "utf8");
   const { data, content } = matter(fileContents);
+  if (isHiddenDraft(data)) return null;
   const stats = readingTime(content);
 
   const processedContent = await remark().use(html).process(content);
@@ -87,6 +116,8 @@ export async function getThoughtBySlug(slug: string): Promise<Thought | null> {
     excerpt: data.excerpt || "",
     cover: data.cover || undefined,
     pullquote: data.pullquote || undefined,
+    author: data.author || DEFAULT_AUTHOR,
+    draft: data.draft === true,
     readingTime: stats.text,
     contentHtml,
   };
@@ -96,7 +127,9 @@ export async function getThoughtBySlug(slug: string): Promise<Thought | null> {
 export function getAllThoughtSlugs(): string[] {
   if (!fs.existsSync(thoughtsDirectory)) return [];
   const fileNames = fs.readdirSync(thoughtsDirectory).filter((f) => f.endsWith(".md"));
-  return fileNames.map((f) => fileNameToSlug(f));
+  return fileNames
+    .filter((f) => !isHiddenDraft(matter(fs.readFileSync(path.join(thoughtsDirectory, f), "utf8")).data))
+    .map((f) => fileNameToSlug(f));
 }
 
 // Formatea la fecha: "2026-04-21" → "21 APR 2026" (o "21 ABR 2026" en español)
@@ -111,6 +144,18 @@ export function formatDate(dateString: string, lang: "en" | "es" = "en"): string
     .toUpperCase();
   const year = date.getUTCFullYear();
   return `${day} ${month} ${year}`;
+}
+
+// Fecha larga para la firma: "May 13, 2026" / "13 de mayo de 2026"
+export function formatLongDate(dateString: string, lang: "en" | "es" = "en"): string {
+  if (!dateString) return "";
+  const date = new Date(`${dateString.slice(0, 10)}T00:00:00Z`);
+  return date.toLocaleDateString(lang === "es" ? "es-ES" : "en-US", {
+    day: "numeric",
+    month: "long",
+    year: "numeric",
+    timeZone: "UTC",
+  });
 }
 
 /* ---------- Versiones en español ----------
@@ -135,6 +180,7 @@ function findEsFile(slug: string): string | null {
 
 // Metadatos en español de un ensayo (o null si no hay traducción)
 export function getThoughtMetaEs(slug: string): ThoughtMeta | null {
+  if (isHiddenSlug(slug)) return null;
   const file = findEsFile(slug);
   if (!file) return null;
   const { data, content } = matter(fs.readFileSync(file, "utf8"));
@@ -147,6 +193,8 @@ export function getThoughtMetaEs(slug: string): ThoughtMeta | null {
     excerpt: data.excerpt || "",
     cover: data.cover || undefined,
     pullquote: data.pullquote || undefined,
+    author: data.author || DEFAULT_AUTHOR,
+    draft: data.draft === true,
     readingTime: readingTimeEs(content),
   };
 }
@@ -155,7 +203,8 @@ export function getThoughtMetaEs(slug: string): ThoughtMeta | null {
 export async function getThoughtEs(slug: string): Promise<Thought | null> {
   const file = findEsFile(slug);
   if (!file) return null;
-  const meta = getThoughtMetaEs(slug)!;
+  const meta = getThoughtMetaEs(slug);
+  if (!meta) return null;
   const { content } = matter(fs.readFileSync(file, "utf8"));
   const processed = await remark().use(html).process(content);
   return { ...meta, contentHtml: processed.toString() };

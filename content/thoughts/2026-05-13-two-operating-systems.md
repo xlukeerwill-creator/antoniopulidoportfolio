@@ -1,6 +1,7 @@
 ---
 title: "Two operating systems"
 subtitle: "What two years between Sevilla and Washington taught me about belonging."
+author: "antonio-pulido-saez"
 date: "2026-05-13"
 tags: ["Personal", "Culture"]
 excerpt: "I don't have one personality anymore. I have two operating systems — and the space between them is starting to feel more like home than either one."

@@ -6,7 +6,7 @@ import { useRouter } from "next/navigation";
   Transiciones de página de toda la web (se monta una vez en el layout principal):
   - Entrar al blog: cortina negra con el nombre del blog (playTransition).
   - Cualquier otro cambio de página: fundido a negro rápido (playFade).
-  - Dentro del blog (portada <-> ensayos): fundido corto en color papel.
+  - Dentro del blog (portada <-> ensayos): fundido corto en blanco (color del fondo del blog).
   - Enlaces a secciones de la misma página: desplazamiento suave.
 */
 
@@ -158,7 +158,7 @@ export default function BlogTransition() {
         return;
       }
       if (samePage) return;
-      const insideBlog = fromBlog && toBlog; // p. ej. portada -> ensayo: fundido en color papel
+      const insideBlog = fromBlog && toBlog; // p. ej. portada -> ensayo: fundido en blanco
 
       // Al salir del blog, recordamos dónde estabas para poder volver ahí
       if (fromBlog && !toBlog) {
@@ -190,7 +190,7 @@ export default function BlogTransition() {
       running = true;
       router.prefetch(url.pathname);
       const play = insideBlog
-        ? playFade(() => router.push(href, { scroll: false }), url.pathname, 0, "#f4f0e6", url.hash)
+        ? playFade(() => router.push(href, { scroll: false }), url.pathname, 0, "#ffffff", url.hash)
         : returning
           ? playFade(() => router.push(href, { scroll: false }), url.pathname, back)
           : entering

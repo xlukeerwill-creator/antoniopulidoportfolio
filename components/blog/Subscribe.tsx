@@ -4,7 +4,7 @@ import { useLang, pick, T } from "@/lib/i18n";
 
 type State = "idle" | "sending" | "done" | "error";
 
-export default function Subscribe() {
+export default function Subscribe({ variant = "band" }: { variant?: "band" | "card" }) {
   const [email, setEmail] = useState("");
   const [state, setState] = useState<State>("idle");
   const [message, setMessage] = useState("");
@@ -31,6 +31,48 @@ export default function Subscribe() {
         : data.error === "not_configured"
           ? pick(lang, "Subscriptions open very soon.", "La suscripción abre muy pronto.")
           : pick(lang, "Something went wrong. Please try again.", "Algo ha fallado. Inténtalo de nuevo.")
+    );
+  }
+
+  if (variant === "card") {
+    // Tarjeta compacta para la retícula de la portada
+    return (
+      <section id="subscribe" className="sub-card scroll-mt-24">
+        <h2 className="sub-card-title">
+          <T en="The newsletter" es="La newsletter" />
+        </h2>
+        <p className="sub-card-text">
+          <T
+            en="Every new essay in your inbox, in English or Spanish. Reply to any email and it reaches me."
+            es="Cada ensayo nuevo en tu email, en inglés o en español. Responde a cualquier email y me llega a mí."
+          />
+        </p>
+        {state === "done" ? (
+          <p className="sub-card-done">
+            <T en="Thank you — you're on the list." es="Gracias, ya estás en la lista." />
+          </p>
+        ) : (
+          <form onSubmit={submit} className="sub-card-form">
+            <input type="text" name="website" tabIndex={-1} autoComplete="off" className="hidden" aria-hidden />
+            <label htmlFor="subscribe-email" className="sr-only">
+              Email
+            </label>
+            <input
+              id="subscribe-email"
+              type="email"
+              required
+              value={email}
+              onChange={(e) => setEmail(e.target.value)}
+              placeholder={pick(lang, "Your email", "Tu email")}
+              autoComplete="email"
+            />
+            <button type="submit" disabled={state === "sending"}>
+              {state === "sending" ? pick(lang, "Subscribing…", "Suscribiendo…") : pick(lang, "Subscribe", "Suscribirme")}
+            </button>
+            {state === "error" && <p className="sub-card-error">{message}</p>}
+          </form>
+        )}
+      </section>
     );
   }
 
@@ -70,7 +112,7 @@ export default function Subscribe() {
             <button
               type="submit"
               disabled={state === "sending"}
-              className="h-12 md:h-14 px-6 rounded-[10px] bg-accent text-[#f4f0e6] font-sans text-base hover:bg-accent-hover transition-colors disabled:opacity-60"
+              className="h-12 md:h-14 px-6 rounded-[10px] bg-accent text-white font-sans text-base hover:bg-accent-hover transition-colors disabled:opacity-60"
             >
               {state === "sending" ? pick(lang, "Subscribing…", "Suscribiendo…") : pick(lang, "Subscribe", "Suscribirme")}
             </button>

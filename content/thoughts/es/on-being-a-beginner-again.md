@@ -1,6 +1,7 @@
 ---
 title: "Volver a ser principiante"
 subtitle: "Por qué pasé las vacaciones de primavera depurando código en lugar de redactando escritos."
+author: "antonio-pulido-saez"
 date: "2026-04-21"
 tags: ["Reflexión", "Negocios"]
 excerpt: "Una reflexión sobre la curiosidad, la incómoda sensación de volver a ser principiante y por qué es lo mejor que me ha pasado este año."

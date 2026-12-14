@@ -5,9 +5,19 @@ import type { Metadata } from "next";
 import BlogHeader from "@/components/blog/BlogHeader";
 import Comments from "@/components/blog/Comments";
 import ReadingProgress from "@/components/blog/ReadingProgress";
-import ShareButtons from "@/app/thoughts/[slug]/ShareButtons";
+import AuthorAvatar from "@/components/blog/AuthorAvatar";
+import EssayShare from "@/components/blog/EssayShare";
+import EssayCard from "@/components/blog/EssayCard";
 import { BLOG } from "@/components/blog/config";
-import { getThoughtBySlug, getAllThoughtSlugs, getAllThoughtsMeta, formatDate, getThoughtEs, getThoughtMetaEs, readingTimeLabelEs } from "@/lib/thoughts";
+import {
+  getThoughtBySlug,
+  getAllThoughtSlugs,
+  getAllThoughtsMeta,
+  formatLongDate,
+  getThoughtEs,
+  readingTimeLabelEs,
+} from "@/lib/thoughts";
+import { getAuthor, authorHref } from "@/lib/authors";
 import { T, LangHtml } from "@/lib/i18n";
 
 export async function generateStaticParams() {
@@ -20,10 +30,12 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
   if (!post) return { title: "Not found" };
   const description = post.excerpt || post.subtitle;
   const url = `${BLOG.siteUrl}/blog/${slug}`;
+  const author = getAuthor(post.author);
 
   return {
     title: `${post.title} — ${BLOG.name}`,
     description,
+    authors: [{ name: author.name, url: `${BLOG.siteUrl}${authorHref(author.slug)}` }],
     alternates: { canonical: url },
     openGraph: {
       title: post.title,
@@ -31,6 +43,7 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
       url,
       type: "article",
       publishedTime: post.date,
+      authors: [author.name],
       tags: post.tags,
       images: post.cover
         ? [{ url: post.cover, width: 1200, height: 630, alt: post.title }]
@@ -40,121 +53,160 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
   };
 }
 
+// Parte el ensayo por la mitad (antes de un subtítulo) para colocar la cita destacada
+function splitAtMiddleHeading(html: string): [string, string] {
+  const marks = [...html.matchAll(/<h2[\s>]/g)].map((m) => m.index ?? 0);
+  if (marks.length < 2) return [html, ""];
+  const at = marks[Math.floor(marks.length / 2)];
+  return [html.slice(0, at), html.slice(at)];
+}
+
 export default async function BlogPost({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params;
   const post = await getThoughtBySlug(slug);
   if (!post) notFound();
 
-  // Anterior / siguiente (la lista viene de más reciente a más antiguo)
-  const all = getAllThoughtsMeta();
-  const index = all.findIndex((p) => p.slug === slug);
-  const newer = index > 0 ? all[index - 1] : null;
-  const older = index >= 0 && index < all.length - 1 ? all[index + 1] : null;
-  const number = String(all.length - index).padStart(3, "0");
+  // Otros ensayos para "Más ensayos" (los más recientes)
+  const more = getAllThoughtsMeta().filter((p) => p.slug !== slug).slice(0, 3);
   const es = await getThoughtEs(slug);
-  const newerEs = newer ? getThoughtMetaEs(newer.slug) : null;
-  const olderEs = older ? getThoughtMetaEs(older.slug) : null;
+  const author = getAuthor(post.author);
+  const firstName = author.name.split(" ")[0];
+
+  const [enA, enB] = post.pullquote ? splitAtMiddleHeading(post.contentHtml) : [post.contentHtml, ""];
+  const [esA, esB] = es && post.pullquote ? splitAtMiddleHeading(es.contentHtml) : [es?.contentHtml, ""];
 
   return (
     <>
       <ReadingProgress />
       <BlogHeader />
 
-      <article className="container-x pt-14 md:pt-24 pb-10">
-        <header className="max-w-4xl mx-auto">
-          <div className="blog-rise flex flex-wrap items-center gap-3 mb-8 font-mono text-[10px] md:text-[11px] uppercase tracking-[0.22em]">
-            <span className="text-text-dim"><T en="No." es="Nº" /> {number}</span>
-            <span className="text-text-dim">·</span>
-            <span className="text-text-muted"><T en={formatDate(post.date)} es={formatDate(post.date, "es")} /></span>
-            <span className="text-text-dim">·</span>
-            <span className="text-text-muted"><T en={post.readingTime} es={es?.readingTime ?? readingTimeLabelEs(post.readingTime)} /></span>
-            {post.tags.map((tag, k) => (
-              <span key={tag} className="text-accent">
-                <T en={tag} es={es?.tags[k] ?? tag} />
-              </span>
-            ))}
-          </div>
-
-          <h1
-            className="blog-rise font-serif text-[clamp(2.6rem,7vw,6rem)] leading-[0.98] tracking-[-0.02em]"
-            style={{ animationDelay: "0.08s" }}
-          >
+      <article className="essay">
+        {/* Cabecera: titular centrado, entradilla y firma */}
+        <header className="container-x essay-head">
+          {post.tags[0] && (
+            <p className="blog-rise essay-kicker">
+              <T en={post.tags[0]} es={es?.tags[0] ?? post.tags[0]} />
+            </p>
+          )}
+          <h1 className="blog-rise essay-title">
             <T en={post.title} es={es?.title || post.title} />
           </h1>
 
           {post.subtitle && (
-            <p
-              className="blog-rise mt-6 md:mt-8 font-serif italic text-xl md:text-3xl leading-[1.3] text-text-muted max-w-3xl"
-              style={{ animationDelay: "0.16s" }}
-            >
+            <p className="blog-rise essay-deck" style={{ animationDelay: "0.08s" }}>
               <T en={post.subtitle} es={es?.subtitle || post.subtitle} />
             </p>
           )}
+
+          <div className="blog-rise essay-byline" style={{ animationDelay: "0.16s" }}>
+            <Link href={authorHref(author.slug)} className="essay-byline-author">
+              <AuthorAvatar author={author} size={40} priority />
+              <span>
+                <T en="By" es="Por" /> <span className="essay-byline-name">{author.name}</span>
+              </span>
+            </Link>
+            <span className="essay-byline-meta">
+              <time dateTime={post.date}>
+                <T en={formatLongDate(post.date)} es={formatLongDate(post.date, "es")} />
+              </time>
+              <span aria-hidden> · </span>
+              <T en={post.readingTime} es={es?.readingTime ?? readingTimeLabelEs(post.readingTime)} />
+            </span>
+          </div>
         </header>
 
+        {/* Imagen protagonista */}
         {post.cover && (
-          <div
-            className="blog-rise relative w-full max-w-6xl mx-auto aspect-[16/9] mt-12 md:mt-16 overflow-hidden rounded-[2px]"
-            style={{ animationDelay: "0.24s" }}
-          >
-            <Image
-              src={post.cover}
-              alt={post.title}
-              fill
-              priority
-              sizes="(max-width: 1200px) 100vw, 1200px"
-              className="object-cover"
-              style={{ objectPosition: "center 70%" }}
-            />
+          <figure className="essay-cover">
+            <div className="essay-cover-frame">
+              <Image
+                src={post.cover}
+                alt=""
+                fill
+                priority
+                sizes="(max-width: 767px) 100vw, (max-width: 1600px) 92vw, 1480px"
+                className="essay-cover-img"
+              />
+            </div>
+          </figure>
+        )}
+
+        {/* Texto */}
+        <div className="container-x">
+          <div className="essay-col">
+            <LangHtml className="essay-body" en={enA} es={esA} />
+
+            {post.pullquote && enB && (
+              <>
+                <blockquote className="essay-pullquote">
+                  <p>
+                    <T en={post.pullquote} es={es?.pullquote || post.pullquote} />
+                  </p>
+                </blockquote>
+                <LangHtml className="essay-body" en={enB} es={esB || undefined} />
+              </>
+            )}
+
+            {/* Pie: temas y compartir */}
+            <div className="essay-foot">
+              <ul className="essay-tags" aria-label="Topics">
+                {post.tags.map((tag, k) => (
+                  <li key={tag}>
+                    <T en={tag} es={es?.tags[k] ?? tag} />
+                  </li>
+                ))}
+              </ul>
+              <EssayShare title={post.title} url={`${BLOG.siteUrl}/blog/${slug}`} />
+            </div>
+
+            {/* Sobre el autor */}
+            <aside className="essay-author">
+              <Link href={authorHref(author.slug)} className="shrink-0" aria-label={author.name}>
+                <AuthorAvatar author={author} size={72} />
+              </Link>
+              <div>
+                <p className="essay-author-name">
+                  <Link href={authorHref(author.slug)}>{author.name}</Link>
+                </p>
+                <p className="essay-author-bio">
+                  <T en={author.bio.en} es={author.bio.es} />
+                </p>
+                <Link href={authorHref(author.slug)} className="essay-link">
+                  <T en={`More essays by ${firstName}`} es={`Más ensayos de ${firstName}`} />
+                  <span aria-hidden className="essay-link-arrow">→</span>
+                </Link>
+              </div>
+            </aside>
+
+            <p className="essay-invite">
+              <T
+                en={<>The In-Between is open to new voices. Have an essay in you? <Link href="/contact">Tell me about it</Link>.</>}
+                es={<>The In-Between está abierto a nuevas voces. ¿Tienes un ensayo dentro? <Link href="/contact">Cuéntamelo</Link>.</>}
+              />
+            </p>
+
+            <Comments slug={slug} />
           </div>
-        )}
 
-        <LangHtml
-          className="article-body max-w-3xl mx-auto mt-12 md:mt-20 font-serif text-lg md:text-xl leading-[1.6]"
-          en={post.contentHtml}
-          es={es?.contentHtml}
-        />
-
-        <div className="max-w-3xl mx-auto mt-16 md:mt-24 pt-8 border-t border-rule">
-          <ShareButtons title={post.title} url={`${BLOG.siteUrl}/blog/${slug}`} />
         </div>
 
-        <Comments slug={slug} />
-
-        {(newer || older) && (
-          <nav className="max-w-5xl mx-auto mt-16 md:mt-24 grid grid-cols-1 md:grid-cols-2 gap-px bg-rule border border-rule">
-            {older ? (
-              <Link href={`/blog/${older.slug}`} className="group bg-bg-primary p-6 md:p-10">
-                <p className="font-mono text-[10px] uppercase tracking-[0.22em] text-text-dim mb-3">← <T en="Previous essay" es="Ensayo anterior" /></p>
-                <p className="font-serif text-2xl md:text-3xl leading-tight group-hover:text-accent transition-colors">
-                  <T en={older.title} es={olderEs?.title || older.title} />
-                </p>
+        {more.length > 0 && (
+          <section aria-labelledby="more-title" className="mt-20 md:mt-28">
+            <h2 id="more-title" className="band">
+              <T en="More essays" es="Más ensayos" />
+            </h2>
+            <div className="container-x card-grid">
+              {more.map((p) => (
+                <EssayCard key={p.slug} post={p} />
+              ))}
+            </div>
+            <div className="mt-10 flex justify-center">
+              <Link href="/blog#posts" className="pill-button">
+                <T en="All essays" es="Todos los ensayos" />
               </Link>
-            ) : (
-              <div className="bg-bg-primary hidden md:block" />
-            )}
-            {newer ? (
-              <Link href={`/blog/${newer.slug}`} className="group bg-bg-primary p-6 md:p-10 md:text-right">
-                <p className="font-mono text-[10px] uppercase tracking-[0.22em] text-text-dim mb-3"><T en="Next essay" es="Siguiente ensayo" /> →</p>
-                <p className="font-serif text-2xl md:text-3xl leading-tight group-hover:text-accent transition-colors">
-                  <T en={newer.title} es={newerEs?.title || newer.title} />
-                </p>
-              </Link>
-            ) : (
-              <div className="bg-bg-primary hidden md:block" />
-            )}
-          </nav>
+            </div>
+          </section>
         )}
-
-        <div className="mt-12 flex justify-center">
-          <Link
-            href="/blog"
-            className="group inline-flex items-center gap-3 font-mono text-[11px] uppercase tracking-[0.25em] text-text-muted hover:text-accent transition-colors"
-          >
-            <span className="inline-block transition-transform duration-500 group-hover:-translate-x-1">←</span>
-            <T en="All essays" es="Todos los ensayos" />
-          </Link>
-        </div>
       </article>
     </>
   );

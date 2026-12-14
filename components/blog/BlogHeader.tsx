@@ -20,41 +20,65 @@ function MailIcon() {
   );
 }
 
-// Cabecera del blog (fondo claro)
-export default function BlogHeader() {
+/*
+  Cabecera del blog: fina y fija arriba, con una línea negra debajo.
+  - Izquierda: el logo "A." (vuelve a la entrada) y los enlaces.
+  - Centro: el nombre del blog (se oculta en la portada, que ya lo muestra en grande).
+  - Derecha: idioma, LinkedIn y Suscríbete.
+  En la portada es discreta: solo "A." y EN · ES (el menú va bajo el nombre grande).
+*/
+export default function BlogHeader({ masthead = false }: { masthead?: boolean }) {
   return (
-    <header className="container-x relative z-20 flex items-center justify-between pt-6 md:pt-8">
-      <Link href="/" aria-label="Back to the start" className="font-serif text-3xl leading-none hover:opacity-70 transition-opacity">
-        A<span className="text-accent">.</span>
-      </Link>
-      <nav className="flex items-center gap-2 md:gap-3">
-        <Link href="/blog#posts" className="px-2 md:px-3 py-2 font-sans text-sm md:text-[15px] hover:text-accent transition-colors">
-          <T en="Posts" es="Ensayos" />
-        </Link>
-        <Link href="/portfolio" className="hidden sm:inline px-3 py-2 font-sans text-sm md:text-[15px] hover:text-accent transition-colors">
-          Portfolio
-        </Link>
-        <LangToggle className="px-1 md:px-2 text-text-primary" />
-        <a
-          href={BLOG.linkedin}
-          target="_blank"
-          rel="noopener noreferrer"
-          aria-label="LinkedIn"
-          className="w-10 h-10 md:w-11 md:h-11 grid place-items-center rounded-[10px] border border-rule-strong hover:border-text-primary transition-colors"
-        >
-          <LinkedInIcon />
-        </a>
-        <Link
-          href="/blog#subscribe"
-          aria-label="Subscribe"
-          className="h-10 md:h-11 inline-flex items-center gap-3 px-3 sm:px-4 md:px-5 rounded-[10px] bg-accent text-[#f4f0e6] font-sans text-sm md:text-[15px] hover:bg-accent-hover transition-colors"
-        >
-          <span className="hidden sm:inline">
-            <T en="Subscribe" es="Suscríbete" />
-          </span>
-          <MailIcon />
-        </Link>
-      </nav>
+    <header className={`blog-bar ${masthead ? "blog-bar--quiet" : ""}`}>
+      <div className="blog-bar-inner container-x">
+        <div className="blog-bar-left">
+          <Link href="/" aria-label="Back to the start" className="blog-logo text-[30px] leading-none">
+            A<span className="text-accent">.</span>
+          </Link>
+          <nav className={masthead ? "hidden" : "hidden md:flex items-center"} aria-label="Blog">
+            <Link href="/blog#posts" className="blog-bar-link">
+              <T en="Essays" es="Ensayos" />
+            </Link>
+            <Link href="/portfolio" className="blog-bar-link">
+              Portfolio
+            </Link>
+          </nav>
+        </div>
+
+        <div className="blog-bar-center">
+          {!masthead && (
+            <Link href="/blog" className="blog-bar-title">
+              {BLOG.name}
+            </Link>
+          )}
+        </div>
+
+        <div className="blog-bar-right">
+          <LangToggle className="px-1 text-text-primary" />
+          <a
+            href={BLOG.linkedin}
+            target="_blank"
+            rel="noopener noreferrer"
+            aria-label="LinkedIn"
+            className={`${masthead ? "hidden" : "hidden md:grid"} w-10 h-10 place-items-center text-text-primary hover:text-accent transition-colors`}
+          >
+            <LinkedInIcon />
+          </a>
+          {!masthead && (
+          <Link href="/blog#subscribe" className="blog-bar-subscribe">
+            <span className="hidden sm:inline">
+              <T en="Subscribe" es="Suscríbete" />
+            </span>
+            <span className="sm:hidden" aria-hidden>
+              <MailIcon />
+            </span>
+            <span className="sr-only sm:hidden">
+              <T en="Subscribe" es="Suscríbete" />
+            </span>
+          </Link>
+          )}
+        </div>
+      </div>
     </header>
   );
 }

@@ -42,6 +42,7 @@ function readEssay(folder) {
 }
 const en = readEssay(dir);
 if (!en) fail(`No encuentro el ensayo "${slug}" en content/thoughts`);
+if (en.draft === true && !TEST) fail(`"${slug}" es un borrador (draft: true). Solo se puede enviar con --test.`);
 const es = readEssay(path.join(dir, "es")) || en;
 
 // ---------- Supabase ----------

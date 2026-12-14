@@ -1,6 +1,7 @@
 ---
 title: "Dos sistemas operativos"
 subtitle: "Lo que dos años entre Sevilla y Washington me han enseñado sobre pertenecer."
+author: "antonio-pulido-saez"
 date: "2026-05-13"
 tags: ["Reflexión", "Cultura"]
 excerpt: "Ya no tengo una sola personalidad. Tengo dos sistemas operativos, y el espacio entre ellos empieza a sentirse más hogar que cualquiera de los dos."

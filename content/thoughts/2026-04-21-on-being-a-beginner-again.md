@@ -1,6 +1,7 @@
 ---
 title: "On being a beginner again"
 subtitle: "Why I spent my spring break debugging instead of briefing."
+author: "antonio-pulido-saez"
 date: "2026-04-21"
 tags: ["Personal", "Business"]
 excerpt: "A reflection on curiosity, the uncomfortable feeling of being a beginner again, and why it's the best thing that's happened to me this year."
