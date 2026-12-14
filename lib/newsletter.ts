@@ -175,3 +175,43 @@ export function commentNotice(c: { id: number; slug: string; title: string; name
   const text = `Nuevo comentario en «${c.title}» (${essay})\n\n${c.name}${c.email ? ` <${c.email}>` : ""}:\n${c.body}\n\nAprobar: ${link("approve")}\nBorrar: ${link("delete")}`;
   return { subject: `Nuevo comentario de ${c.name} en «${c.title}»`, html, text };
 }
+
+// Aviso para ti cuando alguien propone un ensayo desde /blog/write
+export const PITCH_TOPICS = {
+  business: "Negocios",
+  law: "Derecho",
+  ai: "IA",
+  technology: "Tecnología",
+  other: "Otro",
+} as const;
+export type PitchTopic = keyof typeof PITCH_TOPICS;
+
+export function pitchNotice(p: {
+  name: string;
+  email: string;
+  topics: PitchTopic[];
+  idea: string;
+  subscribe: boolean;
+  lang: "en" | "es";
+}) {
+  const topics = p.topics.length ? p.topics.map((t) => PITCH_TOPICS[t]).join(" · ") : "Sin tema marcado";
+  const quote = esc(p.idea).replace(/\n/g, "<br>");
+  const extra = [
+    p.subscribe ? "Se ha suscrito a la newsletter." : "No se ha suscrito a la newsletter.",
+    `Escribió en ${p.lang === "es" ? "español" : "inglés"}.`,
+  ].join(" ");
+  const html = `<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"></head>
+<body style="margin:0;padding:0;background:#ffffff;">
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#ffffff;"><tr><td align="center" style="padding:32px 16px;">
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:560px;font-family:Georgia,'Times New Roman',serif;color:#111111;">
+<tr><td style="padding-bottom:20px;border-bottom:1px solid rgba(0,0,0,0.12);font-size:24px;">A<span style="color:#a8371f;">.</span>
+<span style="font-family:Arial,Helvetica,sans-serif;font-size:11px;letter-spacing:2px;text-transform:uppercase;color:#6b6b6b;padding-left:12px;">Nueva propuesta de ensayo</span></td></tr>
+<tr><td style="padding:28px 0 8px;">
+<p style="font-family:Arial,Helvetica,sans-serif;font-size:14px;color:#444;margin:0 0 6px;"><strong style="color:#111;">${esc(p.name)}</strong> · <a href="mailto:${esc(p.email)}" style="color:#a8371f;">${esc(p.email)}</a></p>
+<p style="font-family:Arial,Helvetica,sans-serif;font-size:13px;color:#6b6b6b;margin:0 0 20px;text-transform:uppercase;letter-spacing:1px;">${esc(topics)}</p>
+<div style="border-left:3px solid #a8371f;padding:4px 0 4px 18px;font-size:19px;line-height:1.55;margin:0 0 24px;">${quote}</div>
+<p style="font-family:Arial,Helvetica,sans-serif;font-size:13px;line-height:1.6;color:#6b6b6b;margin:0;">${extra} Si respondes a este email, tu respuesta le llega directamente.</p>
+</td></tr></table></td></tr></table></body></html>`;
+  const text = `Nueva propuesta de ensayo\n\n${p.name} <${p.email}>\nTemas: ${topics}\n\n${p.idea}\n\n${extra}`;
+  return { subject: `Propuesta de ensayo de ${p.name}`, html, text };
+}

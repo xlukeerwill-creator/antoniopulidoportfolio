@@ -138,7 +138,7 @@ export default async function BlogPost({ params }: { params: Promise<{ slug: str
 
             {post.pullquote && enB && (
               <>
-                <blockquote className="essay-pullquote">
+                <blockquote className="essay-pullquote" data-reveal>
                   <p>
                     <T en={post.pullquote} es={es?.pullquote || post.pullquote} />
                   </p>
@@ -160,7 +160,7 @@ export default async function BlogPost({ params }: { params: Promise<{ slug: str
             </div>
 
             {/* Sobre el autor */}
-            <aside className="essay-author">
+            <aside className="essay-author" data-reveal>
               <Link href={authorHref(author.slug)} className="shrink-0" aria-label={author.name}>
                 <AuthorAvatar author={author} size={72} />
               </Link>
@@ -178,10 +178,10 @@ export default async function BlogPost({ params }: { params: Promise<{ slug: str
               </div>
             </aside>
 
-            <p className="essay-invite">
+            <p className="essay-invite" data-reveal>
               <T
-                en={<>The In-Between is open to new voices. Have an essay in you? <Link href="/contact">Tell me about it</Link>.</>}
-                es={<>The In-Between está abierto a nuevas voces. ¿Tienes un ensayo dentro? <Link href="/contact">Cuéntamelo</Link>.</>}
+                en={<>The In-Between is open to new voices. Have an essay in you? <Link href="/blog/write">Tell me about it</Link>.</>}
+                es={<>The In-Between está abierto a nuevas voces. ¿Tienes un ensayo dentro? <Link href="/blog/write">Cuéntamelo</Link>.</>}
               />
             </p>
 
@@ -192,7 +192,7 @@ export default async function BlogPost({ params }: { params: Promise<{ slug: str
 
         {more.length > 0 && (
           <section aria-labelledby="more-title" className="mt-20 md:mt-28">
-            <h2 id="more-title" className="band">
+            <h2 id="more-title" className="band" data-reveal>
               <T en="More essays" es="Más ensayos" />
             </h2>
             <div className="container-x card-grid">

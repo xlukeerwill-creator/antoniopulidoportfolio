@@ -37,7 +37,7 @@ export default function Subscribe({ variant = "band" }: { variant?: "band" | "ca
   if (variant === "card") {
     // Tarjeta compacta para la retícula de la portada
     return (
-      <section id="subscribe" className="sub-card scroll-mt-24">
+      <section id="subscribe" className="sub-card scroll-mt-28" data-reveal>
         <h2 className="sub-card-title">
           <T en="The newsletter" es="La newsletter" />
         </h2>

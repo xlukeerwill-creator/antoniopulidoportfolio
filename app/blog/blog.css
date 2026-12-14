@@ -96,103 +96,103 @@
 }
 
 
-/* ---------- Cabecera fija ---------- */
-.blog-bar {
+/* ---------- Cabecera ----------
+   Barra compacta (todas las páginas del blog): fila con "A." · nombre · EN · ES
+   y, debajo, el menú. En la portada empieza con el nombre gigante y se encoge
+   al hacer scroll hasta esa misma barra (components/blog/BlogMasthead.tsx). */
+.blog-theme { --gutters: 3rem; }
+@media (min-width: 768px) { .blog-theme { --gutters: 5rem; } }
+@media (min-width: 1024px) { .blog-theme { --gutters: 8rem; } }
+
+.mast {
   position: sticky;
   top: 0;
   z-index: 40;
   background: var(--color-bg-primary);
   border-bottom: 1px solid var(--color-text-primary);
+  /* Tamaño del nombre gigante: ocupa exactamente el ancho de la retícula (Gloock ≈ 6.73 × tamaño) */
+  --mast-fs: min(calc((100vw - var(--gutters)) / 6.8), 13.5rem);
+  --mast-pad: clamp(0.25rem, 1vw, 0.75rem);
 }
-.blog-bar-inner {
-  height: 60px;
+/* Antes de que cargue JavaScript, ya se pega en el sitio correcto */
+.mast--home { top: calc(-0.9 * var(--mast-fs) - var(--mast-pad)); }
+
+.mast-bar {
+  position: relative;
+  z-index: 1;
+  height: 52px;
   display: grid;
   grid-template-columns: 1fr auto 1fr;
   align-items: center;
-  gap: 1rem;
+  gap: 0.75rem;
+  will-change: transform;
 }
-.blog-bar-left { display: flex; align-items: center; gap: 1.25rem; }
-.blog-bar-center { text-align: center; }
-.blog-bar-right { display: flex; align-items: center; justify-content: flex-end; gap: 0.5rem; }
-.blog-bar-link {
-  display: inline-flex;
-  align-items: center;
-  min-height: 44px;
-  padding-inline: 0.75rem;
-  font-family: var(--font-sans);
-  font-size: 0.875rem;
-  text-transform: uppercase;
-  letter-spacing: 0.04em;
-  transition: color 200ms ease;
+.mast-logo { justify-self: start; display: inline-flex; align-items: center; min-height: 44px; font-size: 30px; line-height: 1; }
+.mast-lang { justify-self: end; }
+.mast-small {
+  display: inline-block;
+  font-family: var(--ed-mast);
+  font-size: 1.375rem;
+  line-height: 1;
+  letter-spacing: -0.02em;
+  white-space: nowrap;
 }
-.blog-bar-title { font-family: var(--ed-mast); font-size: 1.5rem; line-height: 1; letter-spacing: -0.02em; white-space: nowrap; }
-@media (max-width: 380px) { .blog-bar-title { font-size: 1.3rem; } }
+@media (min-width: 768px) { .mast-small { font-size: 1.625rem; } }
+.mast--home .mast-small { visibility: hidden; }
 
-/* En la portada la barra es discreta: solo "A." y EN · ES, sin línea ni fija */
-.blog-bar--quiet { position: relative; border-bottom: 0; }
-.blog-bar--quiet .blog-bar-inner { height: 52px; }
-/* Márgenes laterales de la retícula (los mismos que container-x), para medir el nombre grande */
-.blog-theme { --gutters: 3rem; }
-@media (min-width: 768px) { .blog-theme { --gutters: 5rem; } }
-@media (min-width: 1024px) { .blog-theme { --gutters: 8rem; } }
-.blog-bar-subscribe {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  min-width: 44px;
-  min-height: 44px;
-  padding-inline: 0.5rem;
-  font-family: var(--font-sans);
-  font-size: 0.875rem;
-  font-weight: 500;
-  text-transform: uppercase;
-  letter-spacing: 0.04em;
-  color: var(--color-accent);
-  transition: color 200ms ease;
+.mast-title-wrap {
+  position: relative;
+  z-index: 2;
+  height: calc(0.9 * var(--mast-fs) + var(--mast-pad));
+  text-align: center;
+  pointer-events: none;
 }
-
-/* ---------- Portada: nombre en grande + menú ---------- */
-.masthead { padding-top: clamp(0.25rem, 1vw, 0.75rem); text-align: center; }
-.masthead-title, .blog-footer-word {
-  /* El nombre ocupa exactamente el ancho de la retícula (Gloock: ancho ≈ 6.73 × tamaño) */
+.mast-title {
+  display: inline-block;
   font-family: var(--ed-mast);
   font-weight: 400;
-  font-size: min(calc((100vw - var(--gutters)) / 6.8), 13.5rem);
+  font-size: var(--mast-fs);
   line-height: 0.9;
   letter-spacing: -0.035em;
   white-space: nowrap;
+  transform-origin: 50% 0;
+  will-change: transform;
+  pointer-events: auto;
 }
-.masthead-tagline {
-  margin: clamp(0.75rem, 1.5vw, 1.25rem) auto 0;
-  max-width: 40rem;
-  font-family: var(--font-sans);
-  font-size: clamp(0.9375rem, 1.2vw, 1.0625rem);
-  line-height: 1.5;
-  color: var(--color-text-muted);
-  text-wrap: balance;
-}
+
+/* Menú: Subscribe · Essays · Write with us */
 .masthead-nav {
-  margin-top: clamp(0.5rem, 1.2vw, 1rem);
+  position: relative;
+  z-index: 1;
   display: grid;
   grid-template-columns: 1fr auto 1fr;
   align-items: center;
-  border-bottom: 1px solid var(--color-text-primary);
 }
 .masthead-nav a {
   display: inline-flex;
   align-items: center;
-  min-height: 48px;
+  min-height: 44px;
   font-family: var(--font-sans);
-  font-size: clamp(0.8125rem, 1.1vw, 1rem);
+  font-size: clamp(0.8125rem, 1.1vw, 0.9375rem);
   text-transform: uppercase;
   letter-spacing: 0.02em;
-  transition: color 200ms ease;
 }
 .masthead-nav a:first-child { justify-self: start; }
 .masthead-nav a:last-child { justify-self: end; }
 .masthead-nav-accent { color: var(--color-accent); font-weight: 500; }
-@media (min-width: 768px) {
-  .masthead-nav { border-bottom: 0; }
+
+@media (hover: hover) and (pointer: fine) {
+  .mast-small:hover { color: var(--color-accent); }
+}
+.mast-small { transition: color 200ms ease; }
+
+/* Reducir movimiento: sin encogimiento, directamente la barra compacta */
+@media (prefers-reduced-motion: reduce) {
+  .mast--home { top: 0; }
+  .mast--home .mast-small { visibility: visible; }
+  .mast--home .mast-title-wrap {
+    position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap;
+  }
 }
 
 /* ---------- Retícula de portada ---------- */
@@ -320,8 +320,8 @@
 .pill-button:active { transform: scale(0.97); }
 @media (hover: hover) and (pointer: fine) {
   .pill-button:hover { background: var(--color-text-primary); color: var(--color-bg-primary); }
-  .blog-bar-link:hover, .masthead-nav a:hover { color: var(--color-accent); }
-  .blog-bar-subscribe:hover, .masthead-nav-accent:hover { color: var(--color-accent-hover); }
+  .masthead-nav a:hover { color: var(--color-accent); }
+  .masthead-nav-accent:hover { color: var(--color-accent-hover); }
 }
 
 /* Cajas grises: "Write with us" (y la newsletter, abajo) */
@@ -712,6 +712,123 @@
 @media (min-width: 768px) { .author-bio { padding-top: 7.25rem; } }
 
 /* ============================================
+   ESCRIBE CON NOSOTROS (/blog/write)
+   ============================================ */
+.write-title { max-width: 20ch; }
+.write-deck { max-width: 44ch; }
+.write-box {
+  max-width: 42rem;
+  margin: clamp(2rem, 4vw, 3rem) auto 0;
+  padding: clamp(1.5rem, 4vw, 2.5rem);
+  background: var(--color-bg-secondary);
+  border-radius: 4px;
+}
+.write-note {
+  max-width: 34rem;
+  margin: 1.5rem auto 0;
+  font-family: var(--ed-text);
+  font-style: italic;
+  font-size: 1rem;
+  line-height: 1.6;
+  color: var(--color-text-muted);
+  text-align: center;
+  text-wrap: balance;
+}
+.pitch-form { display: grid; gap: 1.5rem; }
+.pitch-row { display: grid; gap: 1.5rem; }
+@media (min-width: 640px) { .pitch-row { grid-template-columns: 1fr 1fr; gap: 1rem; } }
+.pitch-field { display: grid; gap: 0.5rem; min-width: 0; }
+.pitch-field > label, .pitch-field > legend {
+  font-family: var(--font-sans);
+  font-size: 0.8125rem;
+  font-weight: 500;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+.pitch-field > legend { margin-bottom: 0.5rem; }
+.pitch-field input, .pitch-field textarea {
+  width: 100%;
+  padding: 0.75rem 0.875rem;
+  min-height: 48px;
+  border: 1px solid var(--color-rule-strong);
+  border-radius: 4px;
+  background: var(--color-bg-primary);
+  font-family: var(--font-sans);
+  font-size: 1rem;
+  line-height: 1.5;
+  color: var(--color-text-primary);
+  outline: none;
+  transition: border-color 200ms ease, box-shadow 200ms ease;
+}
+.pitch-field textarea { resize: vertical; min-height: 8.5rem; }
+.pitch-field input:focus, .pitch-field textarea:focus {
+  border-color: var(--color-text-primary);
+  box-shadow: 0 0 0 3px rgba(17, 17, 17, 0.08);
+}
+.pitch-field [aria-invalid="true"] { border-color: var(--color-accent); }
+.pitch-field textarea::placeholder { color: var(--color-text-dim); }
+.pitch-error { font-family: var(--font-sans); font-size: 0.875rem; color: var(--color-accent); }
+
+/* Temas: casillas en forma de píldora */
+.pitch-topics { display: flex; flex-wrap: wrap; gap: 0.5rem; }
+.pitch-topic { position: relative; cursor: pointer; }
+.pitch-topic input { position: absolute; opacity: 0; inset: 0; margin: 0; cursor: pointer; }
+.pitch-topic span {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding-inline: 1.125rem;
+  border: 1px solid var(--color-rule-strong);
+  border-radius: 999px;
+  background: var(--color-bg-primary);
+  font-family: var(--font-sans);
+  font-size: 0.9375rem;
+  transition: background-color 200ms ease, color 200ms ease, border-color 200ms ease, transform 160ms var(--ease-out-strong);
+}
+.pitch-topic input:checked + span { background: var(--color-text-primary); border-color: var(--color-text-primary); color: #fff; }
+.pitch-topic input:focus-visible + span { outline: 2px solid var(--color-accent); outline-offset: 2px; }
+.pitch-topic:active span { transform: scale(0.97); }
+@media (hover: hover) and (pointer: fine) {
+  .pitch-topic:hover input:not(:checked) + span { border-color: var(--color-text-primary); }
+}
+
+/* Casilla de la newsletter */
+.pitch-check {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.75rem;
+  min-height: 44px;
+  font-family: var(--font-sans);
+  font-size: 0.9375rem;
+  cursor: pointer;
+}
+.pitch-check input { width: 20px; height: 20px; accent-color: var(--color-accent); cursor: pointer; }
+
+.pitch-actions { display: grid; gap: 0.75rem; }
+.pitch-actions button {
+  justify-self: start;
+  min-height: 48px;
+  padding-inline: 2rem;
+  border-radius: 999px;
+  background: var(--color-accent);
+  color: #fff;
+  font-family: var(--font-sans);
+  font-size: 0.8125rem;
+  font-weight: 500;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  transition: background-color 200ms ease, transform 160ms var(--ease-out-strong);
+}
+@media (max-width: 639px) { .pitch-actions button { justify-self: stretch; } }
+.pitch-actions button:active { transform: scale(0.97); }
+.pitch-actions button:disabled { opacity: 0.6; }
+@media (hover: hover) and (pointer: fine) { .pitch-actions button:hover { background: var(--color-accent-hover); } }
+
+.pitch-done { text-align: center; padding-block: 1.5rem; }
+.pitch-done-title { font-family: var(--ed-display); font-weight: 600; font-size: clamp(1.75rem, 3vw, 2.25rem); line-height: 1.1; }
+.pitch-done-text { margin-top: 0.75rem; font-family: var(--font-sans); font-size: 1rem; color: var(--color-text-muted); }
+
+/* ============================================
    PIE
    ============================================ */
 .blog-footer {
@@ -758,12 +875,56 @@
   color: rgba(255, 255, 255, 0.7);
 }
 .blog-footer-word {
-  margin-top: clamp(1rem, 2vw, 1.5rem);
-  margin-bottom: -0.16em;
+  /* Entero y ajustado al ancho, con aire debajo (la "w" y la "B" no se cortan) */
+  font-family: var(--ed-mast);
+  font-weight: 400;
+  font-size: min(calc((100vw - var(--gutters)) / 6.8), 13.5rem);
+  letter-spacing: -0.035em;
+  white-space: nowrap;
+  margin-top: clamp(1.5rem, 3vw, 2.5rem);
+  padding-bottom: clamp(1.75rem, 4vw, 3.5rem);
+  line-height: 1.05;
   text-align: center;
+}
+
+/* Blanco y negro → color: solo en las tarjetas de las listas y de la portada
+   (ver .card-img). Dentro del ensayo, las fotos se ven siempre a color. */
+
+/* ============================================
+   MICRO-INTERACCIONES
+   Subrayado fino que aparece al pasar el ratón (como Colossus),
+   sin saltos: solo cambia el color del subrayado.
+   ============================================ */
+.masthead-nav a, .blog-footer-cols a, .card-by a, .author-links a, .essay-share a,
+.essay-share button, .essay-link {
+  text-decoration-line: underline;
+  text-decoration-color: transparent;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.3em;
+  transition: color 200ms ease, text-decoration-color 250ms ease, transform 160ms var(--ease-out-strong);
+}
+@media (hover: hover) and (pointer: fine) {
+  .masthead-nav a:hover, .blog-footer-cols a:hover, .card-by a:hover,
+  .author-links a:hover, .essay-share a:hover, .essay-share button:hover,
+  .essay-link:hover { text-decoration-color: currentColor; }
+  .card-title a { transition: text-decoration-color 250ms ease, color 200ms ease; }
+}
+/* Pulsar: respuesta inmediata */
+.masthead-nav a:active, .mast-small:active { transform: scale(0.97); }
+
+/* ============================================
+   APARICIÓN AL HACER SCROLL (components/blog/ScrollReveal.tsx)
+   Solo los bloques que aún no se ven; una vez, sin repetir.
+   Si falla JavaScript o se pide reducir movimiento, todo se ve sin más.
+   ============================================ */
+.reveal-pending { opacity: 0; transform: translateY(14px); }
+.reveal-in {
+  transition: opacity 700ms var(--ease-out-strong), transform 900ms var(--ease-out-strong);
 }
 
 @media (prefers-reduced-motion: reduce) {
   .essay-cover-frame, .essay-cover-img { animation: none; }
   .essay-link-arrow, .card-img { transition: none; }
+  .card:hover .card-img { transform: none; }
+  .reveal-pending { opacity: 1; transform: none; }
 }

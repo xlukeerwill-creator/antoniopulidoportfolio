@@ -10,11 +10,13 @@ const thoughtsDirectory = path.join(process.cwd(), "content/thoughts");
 
 /*
   BORRADORES (draft: true en el front matter)
-  Se ven en local y en las vistas previas de Vercel, pero NUNCA en producción.
-  Vercel marca la web real con VERCEL_ENV=production; ahí los borradores no
-  existen para ninguna página (portada, ensayo, autor, enlaces directos...).
+  Se ven SOLO en local (npm run dev) y en las vistas previas de Vercel
+  (VERCEL_ENV=preview). En cualquier otro caso —la web real incluida— no existen
+  para ninguna página (portada, ensayo, autor, sitemap, enlaces directos...).
+  Si faltara la variable de Vercel, se ocultan: ante la duda, ocultos.
 */
-export const SHOW_DRAFTS = process.env.VERCEL_ENV !== "production";
+export const SHOW_DRAFTS =
+  process.env.VERCEL_ENV === "preview" || process.env.NODE_ENV === "development";
 
 function isHiddenDraft(data: { draft?: unknown }): boolean {
   return data.draft === true && !SHOW_DRAFTS;

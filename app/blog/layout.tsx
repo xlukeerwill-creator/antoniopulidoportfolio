@@ -1,5 +1,6 @@
 import "./blog.css";
 import BlogFooter from "@/components/blog/BlogFooter";
+import ScrollReveal from "@/components/blog/ScrollReveal";
 import { editorialFonts } from "./editorial-fonts";
 
 export default function BlogLayout({ children }: { children: React.ReactNode }) {
@@ -7,6 +8,7 @@ export default function BlogLayout({ children }: { children: React.ReactNode }) 
     <div className={`blog-theme ${editorialFonts}`}>
       {children}
       <BlogFooter />
+      <ScrollReveal />
     </div>
   );
 }

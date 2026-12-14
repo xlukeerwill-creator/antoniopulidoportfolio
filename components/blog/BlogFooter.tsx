@@ -24,7 +24,7 @@ export default function BlogFooter() {
               <T en="Talk" es="Hablar" />
             </p>
             <Link href="/contact?from=blog"><T en="Contact" es="Contacto" /></Link>
-            <Link href="/contact?from=blog"><T en="Write with us" es="Colabora" /></Link>
+            <Link href="/blog/write"><T en="Write with us" es="Escribe con nosotros" /></Link>
           </div>
           <div>
             <p className="blog-footer-head">

@@ -1,7 +1,5 @@
-import Link from "next/link";
 import type { Metadata } from "next";
 import BlogHeader from "@/components/blog/BlogHeader";
-import CityScene from "@/components/blog/CityScene";
 import Subscribe from "@/components/blog/Subscribe";
 import EssayCard from "@/components/blog/EssayCard";
 import WriteWithUs from "@/components/blog/WriteWithUs";
@@ -33,24 +31,8 @@ export default function BlogIndex() {
     <>
       <BlogHeader masthead />
 
-      {/* Cabecera de la publicación: el nombre en grande y una fila de menú */}
-      <section className="container-x masthead">
-        <h1 className="blog-rise masthead-title">{BLOG.name}</h1>
-        <nav className="blog-rise masthead-nav" style={{ animationDelay: "0.08s" }} aria-label="Sections">
-          <Link href="#subscribe" className="masthead-nav-accent">
-            <T en="Subscribe" es="Suscríbete" />
-          </Link>
-          <Link href="#posts">
-            <T en="Essays" es="Ensayos" />
-          </Link>
-          <Link href="#write">
-            <T en="Write with us" es="Colabora" />
-          </Link>
-        </nav>
-      </section>
-
       {/* Portada: el último ensayo grande en el centro y los demás a los lados */}
-      <main id="posts" className="container-x scroll-mt-24">
+      <main id="posts" className="container-x scroll-mt-28">
         {!lead ? (
           <p className="py-24 text-center font-serif italic text-2xl text-text-muted">
             <T en="The first essay is on its way." es="El primer ensayo está en camino." />
@@ -78,7 +60,7 @@ export default function BlogIndex() {
 
       {rest.length > 0 && (
         <section aria-labelledby="more-title" className="mt-16 md:mt-24">
-          <h2 id="more-title" className="band">
+          <h2 id="more-title" className="band" data-reveal>
             <T en="More essays" es="Más ensayos" />
           </h2>
           <div className="container-x card-grid">
@@ -89,21 +71,6 @@ export default function BlogIndex() {
         </section>
       )}
 
-      {/* Sevilla → Washington */}
-      <section aria-labelledby="between-title" className="mt-16 md:mt-24">
-        <h2 id="between-title" className="band">
-          Sevilla <span aria-hidden>→</span> Washington, D.C.
-        </h2>
-        <div className="relative overflow-hidden blog-sky">
-          <div className="blog-clouds" aria-hidden>
-            <span style={{ top: "8%", width: 420, height: 120, animationDuration: "160s", animationDelay: "-40s" }} />
-            <span style={{ top: "30%", width: 300, height: 90, animationDuration: "210s", animationDelay: "-130s" }} />
-          </div>
-          <div className="relative z-10 container-x pt-10 md:pt-14 pb-12 md:pb-16">
-            <CityScene />
-          </div>
-        </div>
-      </section>
     </>
   );
 }

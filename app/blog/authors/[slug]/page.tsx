@@ -64,7 +64,7 @@ export default async function AuthorPage({ params }: { params: Promise<{ slug: s
         </section>
 
         <section aria-labelledby="author-essays-title" className="mt-14 md:mt-20">
-          <h2 id="author-essays-title" className="band">
+          <h2 id="author-essays-title" className="band" data-reveal>
             <T en="All essays" es="Todos los ensayos" />
           </h2>
           <div className="container-x card-grid">

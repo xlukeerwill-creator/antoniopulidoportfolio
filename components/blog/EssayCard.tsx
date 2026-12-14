@@ -26,7 +26,7 @@ export default function EssayCard({
   const Heading = headingLevel;
 
   return (
-    <article className={`card ${size === "feature" ? "card--feature" : ""}`}>
+    <article className={`card ${size === "feature" ? "card--feature" : ""}`} data-reveal>
       {post.cover && (
         <Link href={href} className="card-media" tabIndex={-1} aria-hidden>
           <Image
